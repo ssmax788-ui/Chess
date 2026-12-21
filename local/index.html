@@ -1,0 +1,113 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSMax788 • Дебюты</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:24px;background:#101b20;color:#f7f3e7;font:16px/1.5 system-ui}header,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #334249;padding-bottom:18px}strong{font-size:21px}b,a{color:#a7e7c4}button,select{cursor:pointer;background:#24363d;color:inherit;border:0;border-radius:10px;font:inherit;padding:10px 15px}button:hover,button.active,.cta{background:#ace7c4;color:#10291e}h1{font-size:clamp(23px,3vw,34px);line-height:1.2;margin:16px 0}main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(310px,1fr);gap:30px;margin:26px 0}article{background:#19292f;padding:24px;border-radius:16px;align-self:start}#board{display:grid;grid-template-columns:repeat(8,1fr);border-radius:8px;overflow:hidden;aspect-ratio:1}.sq{position:relative;padding:0;border-radius:0;background:#eddcbc;color:#183636;aspect-ratio:1}.dark{background:#609285;color:white}.sq img{position:absolute;width:92%;inset:4%}.sel{box-shadow:inset 0 0 0 5px #ffba44}.dot:after{content:'';position:absolute;inset:36%;background:#162e32aa;border-radius:50%}.sq small{position:absolute;left:2px;top:0;font-size:clamp(9px,1vw,13px)}.sq i{position:absolute;bottom:0;right:3px;font:12px system-ui}progress{width:100%;accent-color:#ace7c4}#feedback{border-left:3px solid #a7e7c4;padding-left:13px;margin:22px 0}small,footer,summary{color:#b4c6c8}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;text-align:left;border-bottom:1px solid #35444a;vertical-align:top}th{white-space:nowrap}td:nth-child(11),td:nth-child(12){min-width:190px}section{margin:24px 0;overflow:auto}summary{cursor:pointer}footer{margin-top:24px}#clock{font-variant-numeric:tabular-nums;font-size:26px}a{display:inline-block} [hidden]{display:none!important}@media(max-width:780px){main{grid-template-columns:1fr;gap:12px}body{padding:12px}button{padding:9px}article{padding:16px}nav{gap:4px}}
+</style>
+<header><strong><b>♞</b> SSMax788</strong><nav><button class="active">Занятие</button><button>Дебюты</button><button>Прогресс</button></nav>
+<select id="pool"><option value="bullet">Пуля</option><option value="blitz">Блиц</option></select></header>
+<main><div id="board"></div><article><div class="bar"><small>ЦЕЛЬ НА ДЕНЬ · 30 МИН</small><span id="clock">30:00</span><button id="pause">Начать</button></div><progress id="meter" max="1800" value="0"></progress>
+<div class="bar"><small id="points">Верно 0 из 0 · серия 0</small><small id="repeat"></small></div><p><b id="tag"></b></p><h1 id="title">Загрузка позиции…</h1><p id="prompt"></p><small>Выберите фигуру и поле назначения. Чёрные внизу.</small>
+<details><summary>Ходы до позиции</summary><p id="history"></p></details><div id="feedback"></div>
+<div id="replay" hidden><div class="bar"><select id="branch"><option value="ideal">Лучший вариант</option><option value="original">После хода из партии</option></select><div><button id="prev">←</button> <button id="step">→</button></div></div><p id="frame"></p></div><div class="bar"><button class="cta" id="next">Дальше →</button><a id="link" target="_blank" rel="noopener">Партия ↗</a></div></article></main>
+<section hidden><h1>Репертуар за чёрных</h1><p id="total"></p><small>Ошибки от 100 сантипешек · Stockfish 17, глубина 10, для перепроверенных позиций 16. Альтернативы идут в том же порядке, что и ошибки.</small><div style="overflow:auto"><table id="report"></table></div></section>
+<section hidden><h1>Последние 7 дней</h1><p id="summary"></p><table id="week"></table></section>
+<footer id="status"></footer>
+<script>
+const $=s=>document.getElementById(s),pool=()=>$('pool').value
+let card,selected,locked=false,run=false,seconds=0,partial=0,view=0,seq=0
+async function api(url,obj){
+ const r=await fetch('/'+url,obj?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)}:{})
+ if(!r.ok)throw Error('Не удалось выполнить запрос. Проверьте локальный сервер.')
+ return r.json()
+}
+window.onunhandledrejection=e=>{$('status').textContent=e.reason.message}
+let start,solution,index=0,right=0,attempts=0,streak=0
+function frame(n){
+ const frames=solution[$('branch').value]
+ index=Math.max(0,Math.min(n,frames.length))
+ card.pieces=index?frames[index-1].pieces:start
+ $('frame').textContent=index?frames.slice(0,index).map(f=>f.name).join(' '):'Исходная позиция'
+ $('prev').disabled=!index;$('step').disabled=index===frames.length
+ draw()
+}
+$('prev').onclick=()=>frame(index-1)
+$('step').onclick=()=>frame(index+1)
+$('branch').onchange=()=>frame(1)
+function draw(){
+ $('board').replaceChildren()
+ for(let y=1;y<=8;y++)for(let x=0;x<8;x++){
+ const s='hgfedcba'[x]+y,el=document.createElement('button'),p=card.pieces[s]
+ el.className='sq '+((x+y)%2?'':'dark')+(s===selected?' sel':'')+(selected&&card.legal.some(m=>m.startsWith(selected+s))?' dot':'')
+ el.setAttribute('aria-label',s+' '+(p||''));el.innerHTML=(p?'<img alt="" src="/board/'+p+'">':'')+(x?'':'<small>'+y+'</small>')+(y===8?'<i>'+s[0]+'</i>':'')
+ el.onclick=()=>clickSquare(s);$('board').append(el)
+ }}
+function running(v){run=v;$('pause').textContent=v?'Пауза':'Начать'}
+async function clickSquare(s){
+ if(locked)return
+ if(!run)running(true)
+ let moves=card.legal.filter(m=>m.startsWith(selected+s))
+ if(!moves.length){selected=card.legal.some(m=>m.startsWith(s))?s:null;draw();return}
+ let move=moves.length===1?moves[0]:selected+s+prompt('Превращение в q, r, b или n','q')
+ if(!moves.includes(move))return
+ locked=true;$('feedback').textContent='Stockfish проверяет ход…'
+ let ticket=seq
+ try{
+ let r=await api('solve',{id:card.id,n:card.n,move})
+ if(ticket!==seq)return
+ $('feedback').textContent=(r.ok?'Зачёт':'Попробуйте этот вариант ещё раз позже')+' · '+r.san+' ('+(r.delta>90000?'матовая оценка':'потеря '+r.delta+' сп')+'). В партии было '+card.playedText+r.played+'. Stockfish предлагает '+r.line+'.'
+ $('link').hidden=false
+ attempts++;right+=Number(r.ok);streak=r.ok?streak+1:0
+ $('points').textContent='Верно '+right+' из '+attempts+' · серия '+streak
+ solution=r;selected=null;$('replay').hidden=false;$('branch').value='ideal';frame(1)
+ }catch(e){if(ticket===seq){locked=false;$('feedback').textContent=e.message}}
+}
+async function load(){
+ $('replay').hidden=true
+ let ticket=++seq
+ selected=null;locked=true;$('feedback').textContent='';$('link').hidden=true
+ let c=await api('task/'+pool());if(ticket!==seq)return
+ card=c;start=c.pieces
+ $('repeat').textContent=c.freq>1?'Встречалось в партиях — '+c.freq:''
+ if(!c.id){$('title').textContent='Пока нет заданий';$('board').replaceChildren();running(false);return}
+ $('history').textContent=c.history;locked=false;c.playedText=c.n+'...'
+ $('tag').textContent=c.eco+' · '+(c.last?'ПОВТОРЕНИЕ':'НОВАЯ ПОЗИЦИЯ')
+ $('title').textContent=c.title;$('prompt').textContent='Ход чёрных · '+c.n+'-й ход. Найдите сильное продолжение.'
+ $('link').href=c.url+'#'+(2*c.n-1);draw()
+}
+function table(id,head,rows){
+ let t=$(id);t.replaceChildren()
+ for(const [i,row] of [head,...rows].entries()){
+ let tr=t.insertRow()
+ for(let val of row){
+ let cell=document.createElement(i?'td':'th');tr.append(cell)
+ if(Array.isArray(val)){
+ let det=document.createElement('details');det.innerHTML='<summary>'+val.length+' ↗</summary>'
+ val.forEach((v,j)=>{let a=document.createElement('a');a.textContent=(j+1)+' ↗ ';a.href=v;a.target='_blank';a.rel='noopener';det.append(a)});cell.append(det)
+ }else if(String(val).length>65){
+ let d=document.createElement('details'),s=document.createElement('summary');s.textContent=val.split(' · ')[0]+' …';d.append(s,document.createTextNode(val));cell.append(d)
+ }else cell.textContent=val
+ }}}
+function clock(){
+ const n=Math.max(0,1800-seconds-partial)
+ $('clock').textContent=n?String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'):'Цель достигнута'
+ $('meter').value=seconds+partial
+}
+async function week(){
+ let w=await api('week');seconds=w.days.at(-1)[3];clock();$('status').textContent=w.status
+ let n=0,k=0
+ table('week',['Дата','Решено верно','Попытки','Точность','Минуты'],w.days.map(([day,a,b,s])=>{n+=a;k+=b;return [day,b,a,a?Math.round(100*b/a)+'%':'—',Math.floor(s/60)]}))
+ $('summary').textContent='Верно '+k+' из '+n+' · пуля и блиц'
+}
+async function show(i){
+ view=i
+ document.querySelectorAll('main,section').forEach((el,j)=>el.hidden=j!==i)
+ document.querySelectorAll('nav button').forEach((el,j)=>el.classList.toggle('active',i===j))
+ if(i===1){let d=await api('stats/'+pool());table('report',d.columns,d.rows);$('total').textContent='Проанализировано партий — '+d.rows.reduce((a,r)=>a+r[5],0)}
+ if(i===2)week()
+}
+document.querySelectorAll('nav button').forEach((el,i)=>el.onclick=()=>show(i))
+$('pool').onchange=()=>{load();show(view)}
+$('next').onclick=load;$('pause').onclick=()=>running(!run)
+setInterval(async()=>{if(run&&!view&&!document.hidden){partial++;if(partial===10){seconds+=10;partial=0;await api('tick',{});if(seconds===1800)running(false)}clock()}},1000)
+week();load()
+</script></html>

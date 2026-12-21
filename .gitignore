@@ -1,0 +1,5 @@
+*.db*
+!*.db.gz
+__pycache__/
+.venv/
+sf/

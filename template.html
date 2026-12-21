@@ -10,19 +10,29 @@ h1{font:600 clamp(26px,3vw,38px)/1.1 Georgia;margin:13px 0}article button{width:
 #plan summary{color:#fff;font-weight:600}#plan button{font-size:14px;padding:8px;margin:3px;text-align:left}
 #plan .current{background:#fdca68;color:#183934}#plan p{margin:8px 0}
 #out{font-size:14px}#msg{min-height:80px}#board img{will-change:transform}
+#seek{accent-color:#175c4b;flex:1;min-width:0}#study #source{display:block;font-size:14px;margin:12px 0;overflow-wrap:anywhere}#extra:not(:empty){padding:12px;background:#fff;border-left:3px solid #e9af48;border-radius:6px}#study button{padding:11px 6px}#study button:disabled{opacity:.55}#study h1{font-size:27px}
 </style>
 <header><b>♞ SSMax788</b><span>Сегодня <strong id="clock"></strong> / 30 мин</span></header>
 <details id="plan"><summary>Бандитский Петербург · 30 мин · план дня</summary>
-<p>5 мин · Повторите вчерашний вариант без подсказок.<br>15 мин · Сыграйте гамбит дня три раза. Объясните, что получаете за пешку.<br>10 мин · Вернитесь к ошибкам в своих партиях.</p>
+<p>5 мин · Повторите вчерашний вариант без подсказок.<br>15 мин · Сыграйте гамбит, изучите план и разберите партию. Повторите без подсказок.<br>10 мин · Вернитесь к ошибкам в своих партиях.</p>
 <div id="schedule"></div></details>
 <div class="row" style="margin-bottom:14px"><button id="daily">Гамбит дня</button><button id="personal" class="soft">Мои ошибки</button></div>
 <main><section><div id="board" aria-label="Шахматная доска со стороны чёрных"></div><div class="row"><b id="out"></b><small>Вы за чёрных</small></div></section>
-<article><div id="tag"></div><progress id="bar"></progress><h1 id="title"></h1>
+<article><div id="practice"><div id="tag"></div><progress id="bar"></progress><h1 id="title"></h1>
 <div id="msg" aria-live="polite"></div>
 <button id="replay" class="soft" hidden>Повторить разбор</button><button id="hint"></button><button id="go"></button>
 <div class="row"><button id="again" class="soft">Заново</button><button id="skip" class="soft">Отложить →</button></div>
 <details><summary>Как возникла позиция</summary><p id="hist"></p><a id="link" target="_blank" rel="noopener">Открыть партию на Lichess ↗</a></details>
-<details><summary>Как проходит урок</summary>В личных уроках найдите ход Stockfish 17 на глубине 16. В гамбитах разучите заданный вариант. Красный означает заметную потерю по оценке движка, жёлтый — другой ход. Синим отмечен ответ белых. Другие ходы тоже могут быть сильными. После разбора сыграйте продолжение. Программа ответит за белых. Позиции с подсказками и ошибками вернутся для повторения. Прогресс хранится на этом устройстве.</details></article></main>
+<details><summary>Как проходит урок</summary>В личных уроках найдите ход Stockfish 17 на глубине 16. В гамбитах разучите заданный вариант. Красный означает заметную потерю по оценке движка, жёлтый — другой ход. Синим отмечен ответ белых. Другие ходы тоже могут быть сильными. После разбора сыграйте продолжение. Программа ответит за белых. Позиции с подсказками и ошибками вернутся для повторения. Прогресс хранится на этом устройстве.</details><button id="reviewNow" class="soft">План и пример партии →</button></div>
+<div id="study" hidden>
+<small id="phase"></small><h1 id="caption"></h1>
+<div id="note" aria-live="polite"></div><p id="extra"></p>
+<div id="player" hidden><a id="source" target="_blank" rel="noopener"></a>
+<div class="row"><input type="range" min="0" id="seek" aria-label="Ход партии"><small id="position"></small></div>
+<div class="row"><button id="backOne" class="soft">← Ход</button><button id="play" aria-label="Воспроизведение">▶</button><button id="one" class="soft">Ход →</button></div></div>
+<div id="answer" hidden><button id="understood">Да, всё понял · к моим ошибкам</button><button id="deeper" class="soft">Нет, объясни подробнее</button></div>
+<button id="advance"></button>
+<div class="row"><button class="soft" id="prev">← Назад</button><button id="train" class="soft">Сыграть заново</button></div></div></article></main>
 <footer><label>Подсказка через <select id="delay"><option>5</option><option selected>10</option><option>20</option><option>30</option></select> с</label><select id="pool"><option>Все партии</option><option>Пуля</option><option>Блиц</option></select></footer>
 <details><summary>Мои занятия за 7 дней</summary><div id="week"></div></details>
 <script>
@@ -49,6 +59,7 @@ function schedule(){
  for(let n of [(weekday+6)%7,0,1,2,3,4,5,6]){
  let el=document.createElement('button')
  el.textContent=(!$('schedule').childElementCount?'Вчера':['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][n])+' · '+cards[first+n].eco+(today()['g'+n]?' ✓ '+today()['g'+n]:'')
+ if(today()['clear'+n])el.textContent+=' · Понятно'
  if(n===weekday)el.className='current'
  el.onclick=()=>lesson(n);$('schedule').append(el)
  }}
@@ -58,6 +69,7 @@ $('pool').onchange=()=>{state.pool=$('pool').selectedIndex;queue();load()}
 $('delay').onchange=()=>{state.delay=+$('delay').value;save();tick()}
 function load(){courseDay=null;c=cards[state.queue[0]];helped=false;step(0)}
 function step(n){
+ exitGuide();$('reviewNow').hidden=courseDay===null
  $('replay').hidden=true
  frame=null;mark='';reply=n?c.steps[n-1].best.slice(2,4):''
  j=n;s=c.steps[n];selected='';won=false;level=0;start=Date.now();active=start
@@ -84,7 +96,7 @@ function draw(){
  if(a===selected)el.classList.add('sel')
  if(selected&&s.legal.some(m=>m.startsWith(selected+a)))el.classList.add('dot',p?'cap':'free')
  el.innerHTML=(p?'<img alt="" src="'+icons[p]+'">':'')+(x?'':'<i>'+y+'</i>')+(y===8?'<u>'+a[0]+'</u>':'')
- el.onclick=()=>move(a);b.append(el)
+ el.onclick=()=>{if(guide===null)move(a)};b.append(el)
  }
  if(level===2&&!won&&!frame){
  let [x,y]=xy(from),[u,v]=xy(to)
@@ -167,6 +179,7 @@ async function move(a){
  save()
  }
  lock(false)
+ if(won&&courseDay!==null)startGuide()
 }
 function rotate(back){let id=state.queue.shift();state.queue.splice(back?Math.min(2,state.queue.length):state.queue.length,0,id);save();load()}
 $('go').onclick=()=>courseDay===null?rotate(helped):lesson(courseDay)
@@ -185,6 +198,8 @@ function tick(){
  let t=today().sec;$('clock').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
  $('week').innerHTML=Array.from({length:7},(_,i)=>{let d=day(i),v=state.days[d];return d+' · '+Math.floor((v?.sec||0)/60)+' мин · уроков '+(v?.done||0)+' · самостоятельно '+(v?.solo||0)}).join('<br>')
 }
+GUIDE_JS
+$('reviewNow').onclick=()=>{if(!busy){won=true;startGuide()}}
 if(!cards[state.queue[0]])queue();schedule();lesson(weekday)
 setInterval(()=>{if(!document.hidden&&Date.now()-active<90000){today().sec++;save()}tick()},1000)
 </script></html>

@@ -48,4 +48,5 @@ deck.sort(key=lambda c:c['steps'][0]['best']!='d8g5')
 from course import course
 course(deck,db,root)
 icons={s:'data:image/svg+xml;base64,'+base64.b64encode(chess.svg.piece(chess.Piece.from_symbol(s)).encode()).decode() for s in 'kqrbnpKQRBNP'}
-(root/'index.html').write_text((root/'template.html').read_text().replace('DECK_JSON',json.dumps(deck,ensure_ascii=False)).replace('ICONS_JSON',json.dumps(icons)))
+guide=(root/'plans.js').read_text()+'\n'+(root/'guide.js').read_text().replace('EXAMPLES_JSON',(root/'examples.json').read_text())
+(root/'index.html').write_text((root/'template.html').read_text().replace('GUIDE_JS',guide).replace('DECK_JSON',json.dumps(deck,ensure_ascii=False)).replace('ICONS_JSON',json.dumps(icons)))

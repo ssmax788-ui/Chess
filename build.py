@@ -45,5 +45,7 @@ for r in repeats(db):
     print(k,r['san'])
     deck.append(dict(steps=steps,idea=ideas['h6h5'] if r['san']=='h6' else ideas[k],played=r['san'],url=r[8].split(',')[0],freq=len(r[8].split(',')),pool=' / '.join(labels[x] for x in sorted(set(r[7].split(',')))),hist=history(db,r),eco=r['title']))
 deck.sort(key=lambda c:c['steps'][0]['best']!='d8g5')
+from course import course
+course(deck,db,root)
 icons={s:'data:image/svg+xml;base64,'+base64.b64encode(chess.svg.piece(chess.Piece.from_symbol(s)).encode()).decode() for s in 'kqrbnpKQRBNP'}
 (root/'index.html').write_text((root/'template.html').read_text().replace('DECK_JSON',json.dumps(deck,ensure_ascii=False)).replace('ICONS_JSON',json.dumps(icons)))

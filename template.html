@@ -3,15 +3,26 @@
 *{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:0 4%;background:#f6f5ef;color:#183934;font:16px/1.45 system-ui}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:21px 0;border-bottom:1px solid #cdd7cf;margin-bottom:26px}header b{font-size:20px}main{display:grid;grid-template-columns:1.55fr 1fr;gap:4%;align-items:center}#board{position:relative;display:grid;grid-template-rows:repeat(8,1fr);grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:12px;overflow:hidden;touch-action:manipulation;box-shadow:0 7px 20px #163c3118}button,select{cursor:pointer;background:#15584c;color:white;border:0;padding:13px;border-radius:12px;font:600 15px system-ui}button:disabled,select,.soft{background:#e2e8de;color:#305449}button:disabled{cursor:default}#board button{position:relative;padding:0;border-radius:0;background:#f1e7cc;color:#526960}#board .dark{background:#7fa397;color:#fff}img,svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}#board .lit{background:#ffcb54}#board .sel{box-shadow:inset 0 0 0 4px #156ffe}i,u{position:absolute;font:600 10px system-ui;text-decoration:none}i{left:2px;top:0}u{bottom:0;right:2px}.dot:after{content:'';position:absolute;inset:39%;background:#12443aaa;border-radius:100%}.cap:after{inset:4%;background:none;border:4px solid #12443a80}
 h1{font:600 clamp(26px,3vw,38px)/1.1 Georgia;margin:13px 0}article button{width:100%;margin:5px 0}small,a,summary{color:#38675d}summary{cursor:pointer}#msg{padding:16px;border-radius:12px;background:#fff;margin:14px 0;min-height:105px}footer{margin:22px 0}details{margin:12px 0}progress{accent-color:#287c62;width:100%;height:8px}#tag{font-weight:bold;letter-spacing:1px;font-size:12px}#out{margin:8px 0;font-weight:600}select{padding:8px}
 @media(max-width:750px){body{max-width:550px}main{display:flex;flex-direction:column;gap:12px}section,article{width:100%}header{padding:10px 0;margin-bottom:10px}h1{font-size:24px;margin:6px 0}#msg{min-height:0;margin:6px 0;padding:10px}article button{padding:12px}footer{flex-wrap:wrap}}
+
+#board .bad{background:#ee6762}#board .good{background:#bddb76}#board .other{background:#ffcb54}
+#board .reply{box-shadow:inset 0 0 0 4px #3766ba}
+#plan{background:#193e37;color:white;padding:13px 16px;border-radius:14px;margin:0 0 15px}
+#plan summary{color:#fff;font-weight:600}#plan button{font-size:14px;padding:8px;margin:3px;text-align:left}
+#plan .current{background:#fdca68;color:#183934}#plan p{margin:8px 0}
+#out{font-size:14px}#msg{min-height:80px}#board img{will-change:transform}
 </style>
 <header><b>♞ SSMax788</b><span>Сегодня <strong id="clock"></strong> / 30 мин</span></header>
+<details id="plan"><summary>Бандитский Петербург · 30 мин · план дня</summary>
+<p>5 мин · Повторите вчерашний вариант без подсказок.<br>15 мин · Сыграйте гамбит дня три раза. Объясните, что получаете за пешку.<br>10 мин · Вернитесь к ошибкам в своих партиях.</p>
+<div id="schedule"></div></details>
+<div class="row" style="margin-bottom:14px"><button id="daily">Гамбит дня</button><button id="personal" class="soft">Мои ошибки</button></div>
 <main><section><div id="board" aria-label="Шахматная доска со стороны чёрных"></div><div class="row"><b id="out"></b><small>Вы за чёрных</small></div></section>
 <article><div id="tag"></div><progress id="bar"></progress><h1 id="title"></h1>
 <div id="msg" aria-live="polite"></div>
-<button id="hint"></button><button id="go"></button>
+<button id="replay" class="soft" hidden>Повторить разбор</button><button id="hint"></button><button id="go"></button>
 <div class="row"><button id="again" class="soft">Заново</button><button id="skip" class="soft">Отложить →</button></div>
 <details><summary>Как возникла позиция</summary><p id="hist"></p><a id="link" target="_blank" rel="noopener">Открыть партию на Lichess ↗</a></details>
-<details><summary>Как проходит урок</summary>Найдите ход из варианта Stockfish 17 на глубине 16. Другие ходы тоже могут быть сильными. После разбора сыграйте продолжение. Программа ответит за белых. Позиции с подсказками и ошибками вернутся для повторения. Прогресс хранится на этом устройстве.</details></article></main>
+<details><summary>Как проходит урок</summary>В личных уроках найдите ход Stockfish 17 на глубине 16. В гамбитах разучите заданный вариант. Красный означает заметную потерю по оценке движка, жёлтый — другой ход. Синим отмечен ответ белых. Другие ходы тоже могут быть сильными. После разбора сыграйте продолжение. Программа ответит за белых. Позиции с подсказками и ошибками вернутся для повторения. Прогресс хранится на этом устройстве.</details></article></main>
 <footer><label>Подсказка через <select id="delay"><option>5</option><option selected>10</option><option>20</option><option>30</option></select> с</label><select id="pool"><option>Все партии</option><option>Пуля</option><option>Блиц</option></select></footer>
 <details><summary>Мои занятия за 7 дней</summary><div id="week"></div></details>
 <script>
@@ -21,19 +32,42 @@ try{Object.assign(state,JSON.parse(localStorage.coach788||'{}'))}catch{}
 function save(){try{localStorage.coach788=JSON.stringify(state)}catch{}}
 function day(n=0){let d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('ru-RU')}
 function today(){return state.days[day()]??={sec:0,done:0,solo:0}}
+let busy=false,frame=null,mark='',kind='',reply='', courseDay=null;
 let c,s,j,selected,start,level,won,helped,active=Date.now(),last
-function queue(){state.queue=cards.map((_,i)=>i).filter(i=>!state.pool||cards[i].pool.includes($('pool').value));save()}
+const first=cards.findIndex(x=>!x.freq),weekday=(new Date().getDay()+6)%7
+function lesson(d){
+ if(busy)return
+ courseDay=d;c=cards[first+d];helped=false;step(0)
+ $('plan').open=false
+}
+function personal(){if(!busy){$('plan').open=false;load()}}
+$('personal').onclick=personal
+$('daily').textContent='Сегодня · '+cards[first+weekday].eco
+$('daily').onclick=()=>lesson(weekday)
+function schedule(){
+ $('schedule').replaceChildren()
+ for(let n of [(weekday+6)%7,0,1,2,3,4,5,6]){
+ let el=document.createElement('button')
+ el.textContent=(!$('schedule').childElementCount?'Вчера':['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][n])+' · '+cards[first+n].eco+(today()['g'+n]?' ✓ '+today()['g'+n]:'')
+ if(n===weekday)el.className='current'
+ el.onclick=()=>lesson(n);$('schedule').append(el)
+ }}
+function queue(){state.queue=cards.map((_,i)=>i).filter(i=>i<first&&(!state.pool||cards[i].pool.includes($('pool').value)));save()}
 $('pool').selectedIndex=state.pool;$('delay').value=state.delay
 $('pool').onchange=()=>{state.pool=$('pool').selectedIndex;queue();load()}
 $('delay').onchange=()=>{state.delay=+$('delay').value;save();tick()}
-function load(){c=cards[state.queue[0]];helped=false;step(0)}
+function load(){courseDay=null;c=cards[state.queue[0]];helped=false;step(0)}
 function step(n){
+ $('replay').hidden=true
+ frame=null;mark='';reply=n?c.steps[n-1].best.slice(2,4):''
  j=n;s=c.steps[n];selected='';won=false;level=0;start=Date.now();active=start
- $('tag').textContent=c.pool.toUpperCase()+' · '+c.freq+(c.freq<5?' ПАРТИИ':' ПАРТИЙ')+' С ЭТОЙ ОШИБКОЙ'
+ $('tag').textContent=!c.freq?'УЧЕБНЫЙ ВАРИАНТ · '+c.eco:c.pool.toUpperCase()+' · '+c.freq+(c.freq<5?' ПАРТИИ':' ПАРТИЙ')+' С ЭТОЙ ОШИБКОЙ'
  $('bar').max=Math.ceil((c.steps.length-1)/2);$('bar').value=j/2
  $('title').textContent=j?'Продолжите вариант':'Найдите ход за чёрных'
  $('out').textContent=j?'Белые сыграли '+c.steps[j-1].san:'Белые сыграли '+c.hist.split(' ').pop()
  $('msg').textContent='Нажмите на чёрную фигуру, затем на поле, куда хотите её поставить.'
+ $('link').hidden=!c.url
+ if(!c.freq)$('msg').textContent=n?'Продолжите гамбит за чёрных.':'Сыграйте '+c.eco+'. Нажмите на фигуру и поле назначения.'
  $('hist').textContent=c.eco+' · '+c.hist;$('link').href=c.url
  $('go').hidden=true;$('hint').hidden=false;tick();draw()
 }
@@ -42,38 +76,102 @@ function draw(){
  let b=$('board');b.replaceChildren()
  let from=s.best.slice(0,2),to=s.best.slice(2,4)
  for(let y=1;y<=8;y++)for(let x=0;x<8;x++){
- let a='hgfedcba'[x]+y,p=(won?c.steps[j+1]:s).p[a],el=document.createElement('button')
+ let a='hgfedcba'[x]+y,p=(frame||s.p)[a],el=document.createElement('button')
  el.id=a;el.className=(x+y)%2?'dark':'';el.ariaLabel=a+(p?' '+names[p.toLowerCase()]:'')
- if((level||won)&&a===from||won&&a===to)el.classList.add('lit')
+ if(!frame&&level&&a===from)el.classList.add('lit')
+ if(mark.includes(a))el.classList.add(kind)
+ if(reply===a)el.classList.add('reply')
  if(a===selected)el.classList.add('sel')
  if(selected&&s.legal.some(m=>m.startsWith(selected+a)))el.classList.add('dot',p?'cap':'free')
  el.innerHTML=(p?'<img alt="" src="'+icons[p]+'">':'')+(x?'':'<i>'+y+'</i>')+(y===8?'<u>'+a[0]+'</u>':'')
  el.onclick=()=>move(a);b.append(el)
  }
- if(level===2&&!won){
+ if(level===2&&!won&&!frame){
  let [x,y]=xy(from),[u,v]=xy(to)
  b.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 800 800"><defs><marker id="tip" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0 L4 2 L0 4Z" fill="#e75216"/></marker></defs><line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="#e75216" stroke-width="16" stroke-linecap="round" marker-end="url(#tip)"/></svg>`)
  }}
-function move(a){
+const pause=ms=>new Promise(r=>setTimeout(r,ms))
+function lock(value){
+ busy=value
+ for(let id of ['go','replay','again','skip','pool','delay','daily','personal'])$(id).disabled=value
+ $('hint').hidden=value||won
+}
+async function slide(m,color){
+ let a=m.slice(0,2),b=m.slice(2,4),p=frame[a],pairs=[[a,b]]
+ if(p.toLowerCase()==='k'&&a[0]==='e'&&'gc'.includes(b[0]))pairs.push(b[0]==='g'?['h'+b[1],'f'+b[1]]:['a'+b[1],'d'+b[1]])
+ if(color==='reply')reply=b
+ else{mark=m;kind=color}
+ draw()
+ await Promise.all(pairs.map(async ([src,dst])=>{
+ let img=$(src).querySelector('img'),[x,y]=xy(src),[u,v]=xy(dst)
+ $(src).style.zIndex=4
+ await img.animate([{transform:'none'},{transform:'translate('+(u-x)+'%,'+(v-y)+'%)'}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:235,easing:'ease-in-out',fill:'forwards'}).finished
+ }))
+ if(p.toLowerCase()==='p'&&a[0]!==b[0]&&!frame[b])delete frame[b[0]+a[1]]
+ for(let [src,dst] of pairs){frame[dst]=frame[src];delete frame[src]}
+ if(m[4])frame[b]=p==='p'?m[4]:m[4].toUpperCase()
+ draw()
+}
+async function demo(m,actual=(!j&&c.real?.[0]===m)){
+ lock(true);selected='';frame={...s.p};reply=''
+ const [loss,seq,san,line]=s.alts[m],real=!j&&c.real?.[0]===m
+ const moves=actual?c.real.slice(1):seq
+ const bad=loss>=65||real
+ $('out').textContent=actual?'Из вашей партии':'Stockfish 17 · глубина 10'
+ let text=actual?'В партии после '+san+' последовало':bad?'Ход '+san+' уступает по оценке движка.':'Ход '+san+' вне урока. Явной потери не видно.'
+ let captured=[]
+ $('msg').textContent=text
+ for(let [i,x] of [m,...moves].entries()){
+ if(actual&&i)text+=' '+x.slice(0,2)+'–'+x.slice(2,4)
+ let target=frame[x.slice(2,4)]
+ if(i&&target)captured.push((i%2?'Белые':'Чёрные')+' берут на '+x.slice(2,4)+' ('+names[target.toLowerCase()]+')')
+ await slide(x,i?'reply':bad?'bad':'other')
+ await pause(180)
+ }
+ if(!actual)text+=' '+(loss>=90000?'В варианте есть мат.':loss>=65?'Потеря около '+(loss/100).toFixed(1)+' пешки по оценке.':'')+' '+line
+ if(actual)text+='. Сравните с ответом движка.'
+ if(captured.length)text+=' '+captured.join('. ')+'.'
+ if(real&&!actual)text+=' Этот ход был в партии. Можно посмотреть её отдельно.'
+ $('msg').textContent=text
+ await pause(750)
+ frame=null;mark='';reply=''
+ $('replay').hidden=false
+ $('replay').textContent=real&&!actual?'Как было в партии ▶':'Повторить вариант движка ▶'
+ $('replay').onclick=()=>demo(m,real&&!actual)
+ $('out').textContent='Попробуйте ещё раз'
+ draw();lock(false)
+}
+async function move(a){
+ if(busy)return
  active=Date.now();if(won)return
  if(s.p[a]&&s.p[a]===s.p[a].toLowerCase()){selected=selected===a?'':a;draw();return}
  if(!selected)return
  let m=selected+a
- if(!s.legal.some(z=>z.startsWith(m))){$('msg').textContent='Так ходить нельзя. Выберите отмеченное поле или другую фигуру.';return}
+ if(!s.legal.some(z=>z.startsWith(m))){$(a).animate([{background:'#ee6762'},{background:'#ee6762',offset:0.6},{}],450);$('msg').textContent='Так ходить нельзя. Выберите отмеченное поле или другую фигуру.';return}
  selected=''
- if(!s.best.startsWith(m)){helped=true;$('msg').textContent='Это допустимый ход. В разборе выбран другой. Попробуйте ещё раз или запросите подсказку.';draw();return}
- won=true;$('bar').value=j/2+1;$('out').textContent='Верно! '+s.san
- $('msg').textContent=j?'Ваш ход '+s.san+'. '+(c.steps[j+1].san?'В этом варианте белые отвечают '+c.steps[j+1].san+'.':''):c.idea+' В партии вы сыграли '+c.played+'.'
- $('title').textContent=j?'Ход найден':'Почему это работает'
- $('hint').hidden=true;$('go').hidden=false
- last=!c.steps[j+2]?.best
- $('go').textContent=last?'Завершить урок →':'Ответ белых и мой ход →'
- draw()
+ if(!s.best.startsWith(m)){helped=true;return demo(s.legal.find(x=>x.startsWith(m)))}
+ lock(true);frame={...s.p};reply='';$('replay').hidden=true
+ await slide(s.best,'good')
+ const white=c.steps[j+1],note=j?'Верно! '+s.san:c.idea+(c.freq?' В партии вы сыграли '+c.played+'.':'')
+ if(white.best){await pause(95);await slide(white.best,'reply')}
+ if(c.steps[j+2]?.best){
+ step(j+2);$('msg').textContent=note+' Теперь ваш ход.'
+ }else{
+ won=true;$('bar').value=$('bar').max
+ $('out').textContent='Верно! '+s.san+(white.best?' · Ответ '+white.san:'')
+ $('title').textContent='Вариант пройден'
+ $('msg').textContent=c.idea
+ $('go').hidden=false;$('go').textContent=courseDay===null?'Следующая позиция →':'Повторить гамбит ↻'
+ today().done++;if(!helped)today().solo++
+ if(courseDay!==null){let k='g'+courseDay;today()[k]=(today()[k]||0)+1;schedule()}
+ save()
+ }
+ lock(false)
 }
 function rotate(back){let id=state.queue.shift();state.queue.splice(back?Math.min(2,state.queue.length):state.queue.length,0,id);save();load()}
-$('go').onclick=()=>{if(!last)return step(j+2);today().done++;if(!helped)today().solo++;rotate(helped)}
+$('go').onclick=()=>courseDay===null?rotate(helped):lesson(courseDay)
 $('again').onclick=()=>{helped=true;step(0)}
-$('skip').onclick=()=>rotate(true)
+$('skip').onclick=()=>courseDay===null?rotate(true):lesson((courseDay+1)%7)
 $('hint').onclick=()=>{
  if(won||Date.now()-start<state.delay*1000)return
  level++;helped=true;let a=s.best.slice(0,2)
@@ -87,6 +185,6 @@ function tick(){
  let t=today().sec;$('clock').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
  $('week').innerHTML=Array.from({length:7},(_,i)=>{let d=day(i),v=state.days[d];return d+' · '+Math.floor((v?.sec||0)/60)+' мин · уроков '+(v?.done||0)+' · самостоятельно '+(v?.solo||0)}).join('<br>')
 }
-if(!cards[state.queue[0]])queue();load()
+if(!cards[state.queue[0]])queue();schedule();lesson(weekday)
 setInterval(()=>{if(!document.hidden&&Date.now()-active<90000){today().sec++;save()}tick()},1000)
 </script></html>

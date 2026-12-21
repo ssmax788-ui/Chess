@@ -12,7 +12,7 @@ h1{font:600 clamp(26px,3vw,38px)/1.1 Georgia;margin:13px 0}article button{width:
 #out{font-size:14px}#msg{min-height:80px}#board img{will-change:transform}
 #seek{accent-color:#175c4b;flex:1;min-width:0}#study #source{display:block;font-size:14px;margin:12px 0;overflow-wrap:anywhere}#extra:not(:empty){padding:12px;background:#fff;border-left:3px solid #e9af48;border-radius:6px}#study button{padding:11px 6px}#study button:disabled{opacity:.55}#study h1{font-size:27px}
 [hidden]{display:none!important}#welcome{max-width:620px;margin:6vh auto}#welcome button,#catalog{width:100%;margin:7px 0;text-align:left;padding:16px;font-size:17px}#catalog{margin:14px 0;font-size:15px}#startPuzzle{background:#a75024}#dailyStatus{display:block;margin-bottom:12px}#topicButtons button:hover{background:#267965}#why,#deep:not(:empty){background:white;padding:13px;border-radius:12px;margin:10px 0}#desk{min-width:0}article{min-width:0}#welcome .row button{font-size:14px}
-</style>
+#ninjaRefs{padding:10px 14px;background:#e4ece4;margin-bottom:12px;border-radius:12px;font-size:14px}#ninjaRefs .row{flex-wrap:wrap;margin-top:5px}</style>
 <header><b>♞ SSMax788</b><span>Сегодня <strong id="clock"></strong> / 30 мин</span></header>
 <div id="welcome"><small>ПЕРСОНАЛЬНАЯ ТРЕНИРОВКА · 30 МИНУТ</small><h1>Что будем изучать?</h1>
 <p>Выберите дебют. Продолжайте в своём темпе. Кнопка «Хватит» переведёт к задачам.</p>
@@ -24,6 +24,7 @@ h1{font:600 clamp(26px,3vw,38px)/1.1 Georgia;margin:13px 0}article button{width:
 <details id="plan"><summary>Бандитский Петербург · 30 мин · план дня</summary>
 <p>5 мин · Повторите вчерашний вариант без подсказок.<br>15 мин · Сыграйте гамбит, изучите план и разберите партию. Повторите без подсказок.<br>10 мин · Вернитесь к ошибкам в своих партиях.</p>
 <div id="schedule"></div></details>
+<div id="ninjaRefs" hidden><small id="ninjaInfo"></small><div class="row"><a id="ninjaCourse" target="_blank" rel="noopener">Курс Debut Ninja ↗</a><a id="articleLink" href="https://debut.ninja/lovushki/gambit-stafforda" target="_blank" rel="noopener">Разбор Стаффорда ↗</a></div></div>
 <main><section><div id="board" aria-label="Шахматная доска со стороны чёрных"></div><div class="row"><b id="out"></b><small id="color">Вы за чёрных</small></div></section>
 <article><div id="practice"><div id="tag"></div><progress id="bar"></progress><h1 id="title"></h1>
 <div id="msg" aria-live="polite"></div>
@@ -46,6 +47,7 @@ h1{font:600 clamp(26px,3vw,38px)/1.1 Georgia;margin:13px 0}article button{width:
 <footer><label>Подсказка через <select id="delay"><option>5</option><option selected>10</option><option>20</option><option>30</option></select> с</label><select id="pool"><option>Все партии</option><option>Пуля</option><option>Блиц</option></select></footer></div>
 <details><summary>Мои занятия за 7 дней</summary><div id="week"></div></details>
 <script>CHESS_LIB</script><script>
+NINJA_JS
 const cards=DECK_JSON,icons=ICONS_JSON,$=id=>document.getElementById(id),names={k:'король',q:'ферзь',b:'слон',n:'конь',r:'ладья',p:'пешка'}
 let state={days:{},queue:[],delay:10,pool:0}
 try{Object.assign(state,JSON.parse(localStorage.coach788||'{}'))}catch{}
@@ -62,16 +64,16 @@ function lesson(d){
 }
 function personal(){if(!busy){$('plan').open=false;load()}}
 $('personal').onclick=personal
-$('daily').textContent='Сегодня · '+cards[first+weekday].eco
+
 $('daily').onclick=()=>lesson(weekday)
 function schedule(){
  $('schedule').replaceChildren()
  for(let n of [(weekday+6)%7,0,1,2,3,4,5,6]){
  let el=document.createElement('button')
- el.textContent=(!$('schedule').childElementCount?'Вчера':['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][n])+' · '+cards[first+n].eco+(today()['g'+n]?' ✓ '+today()['g'+n]:'')
- if(today()['clear'+n])el.textContent+=' · Понятно'
+ el.textContent=(!$('schedule').childElementCount?'Вчера':['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][n])+' · '+ninjaTopics[ninjaBank[ninjaWeek[n]].ninja][0]
+ if(today()['ninja'+ninjaWeek[n]])el.textContent+=' ✓'
  if(n===weekday)el.className='current'
- el.onclick=()=>openTopic(2,syllabus(2).indexOf(n));$('schedule').append(el)
+ el.onclick=()=>openTopic(2,ninjaWeek[n]);$('schedule').append(el)
  }}
 function queue(){state.queue=cards.map((_,i)=>i).filter(i=>i<first&&(!state.pool||cards[i].pool.includes($('pool').value)));save()}
 $('pool').selectedIndex=state.pool;$('delay').value=state.delay
@@ -188,6 +190,7 @@ async function move(a){
  $('msg').textContent=c.idea
  $('go').hidden=false;$('go').textContent=courseDay===null?'Следующая позиция →':'Повторить гамбит ↻'
  today().done++;if(!helped)today().solo++
+ if(mode==='theory'&&current.ninja!==undefined){today()['ninja'+lessonIndex]=true;schedule()}
  if(courseDay!==null){let k='g'+courseDay;today()[k]=(today()[k]||0)+1;schedule()}
  save()
  }

@@ -9,9 +9,9 @@ function menu(){
  $('dailyStatus').textContent='Уровень задач · '+(state.rating||2171)+' · средний диапазон ±100'
 }
 function desk(m){
- mode=m;whiteSide=false;exitGuide()
+ sources(null);mode=m;whiteSide=false;exitGuide()
  $('welcome').hidden=true;$('desk').hidden=false
- $('plan').hidden=m!=='classic'
+ $('plan').hidden=m!=='classic'&&!(m==='theory'&&topic===2)
  $('finish').hidden=m!=='classic'&&m!=='theory'
  $('more').hidden=true;$('analysis').hidden=true;$('color').textContent='Вы за чёрных'
  $('again').hidden=false;$('skip').hidden=false;$('reviewNow').hidden=true
@@ -22,25 +22,27 @@ function desk(m){
  $('catalog').onchange=()=>openTopic(topic,+$('catalog').value)
 }
 function label(t,x){
+ if(x.ninja!==undefined)return ninjaTopics[x.ninja][0]
  if(t===2)return cards[first+x.name].eco
  return themes[t][[...new Set(library[t].map(v=>v.name))].indexOf(x.name)][0]
 }
 function syllabus(t){
  if(t<2)return library[t]
- let arr=[]
+ let arr=[...ninjaBank]
  for(let i=0;i<7;i++)arr.push(i,...library[2].filter(x=>x.name===i))
  return arr
 }
-function openTopic(t,index=state.offset[t]){
+function openTopic(t,index=t===2?(state.ninjaOffset??0):state.offset[t]){
  if(busy)return
  topic=t;returnTopic=(t+1)%3
  let list=syllabus(t)
- lessonIndex=index%list.length;state.offset[t]=lessonIndex;save()
+ lessonIndex=index%list.length;if(t===2)state.ninjaOffset=lessonIndex;else state.offset[t]=lessonIndex;save()
  let x=list[lessonIndex]
  if(typeof x==='number')lesson(x)
  else{
  desk('theory');current=x;whiteSide=t===1
- let theme=t===2?[label(t,x),cards[first+x.name].idea,plans[x.name][1][1]+' '+plans[x.name][1][3]]:themes[t][[...new Set(library[t].map(v=>v.name))].indexOf(x.name)]
+ sources(x)
+ let theme=x.ninja!==undefined?ninjaTopics[x.ninja]:t===2?[label(t,x),cards[first+x.name].idea,plans[x.name][1][1]+' '+plans[x.name][1][3]]:themes[t][[...new Set(library[t].map(v=>v.name))].indexOf(x.name)]
  const b=new Chess(x.fen)
  c={steps:buildSteps(b,x.line),eco:theme[0],hist:x.past.join(' '),url:'https://lichess.org/'+x.id,idea:theme[1],more:theme[2],played:x.played,real:x.real}
  courseDay=null;helped=false;step(0)
@@ -56,7 +58,7 @@ function buildSteps(b,line){
   let p=boardMap(b),legal=b.moves({verbose:true}).map(m=>m.lan)
   let m=b.move(best),targets=b.board().flat().filter(v=>v&&v.color!==m.color&&v.type!=='p'&&b.attackers(v.square,m.color).includes(m.to))
   const center=['e4','d4','e5','d5'].filter(sq=>b.attackers(sq,m.color).includes(m.to))
-  let why=(m.isKingsideCastle()||m.isQueensideCastle())?'Рокировка уводит короля из центра и выводит ладью.':(m.captured?'Взятие на '+m.to+' ('+names[m.captured]+'). ':'')+(b.isCheck()?'Шах. ':targets.length?'Под ударом '+targets.map(v=>names[v.type]+' '+v.square).join(', ')+'. ':center.length?'Контроль центра — '+center.join(', ')+'. ':m.from[1]===(m.color==='w'?'1':'8')?'Фигура выходит с начальной горизонтали. ':'Фигура переходит на '+m.to+'.')
+  let why=(m.isKingsideCastle()||m.isQueensideCastle())?'Рокировка уводит короля из центра и выводит ладью.':(m.captured?'Взятие на '+m.to+' ('+names[m.captured]+'). ':'')+(b.isCheckmate()?'Мат. ':b.isCheck()?'Шах. ':targets.length?'Под ударом '+targets.map(v=>names[v.type]+' '+v.square).join(', ')+'. ':center.length?'Контроль центра — '+center.join(', ')+'. ':m.from[1]===(m.color==='w'?'1':'8')?'Фигура выходит с начальной горизонтали. ':'Фигура переходит на '+m.to+'.')
   steps.push({p,legal,best,alts,san:m.san,why})
  }
  steps.push({p:boardMap(b)})
@@ -70,7 +72,7 @@ function reviewTheory(i=0,deep=false){
  frame=t.p;draw();arrows([t.best])
  $('reviewTitle').textContent=c.eco+' · '+(i/2+1)+' из '+Math.floor(c.steps.length/2)
  $('out').textContent=(whiteSide?'План белых · ':'План чёрных · ')+t.san
- $('why').textContent=(i?'':('В партии '+c.played+'. '))+'Stockfish предлагает '+t.san+'. '+t.why+(w.best?(whiteSide?' Ответ чёрных — ':' Ответ белых — ')+w.san+'. '+w.why:'')
+ $('why').textContent=(i||!c.played?'':('В партии '+c.played+'. '))+'Stockfish предлагает '+t.san+'. '+t.why+(w.best?(whiteSide?' Ответ чёрных — ':' Ответ белых — ')+w.san+'. '+w.why:'')
  $('deep').textContent=deep?c.more+' Проследите ход '+t.best.slice(0,2)+' → '+t.best.slice(2,4)+'. Сравните, какие поля фигура контролирует до и после хода.':''
  $('goal').textContent=c.idea
  $('previous').disabled=i===0
@@ -81,7 +83,7 @@ function reviewTheory(i=0,deep=false){
  $('question').hidden=!end
  $('explain').onclick=()=>reviewTheory(0,true)
  $('repeatLine').onclick=()=>openTopic(topic,lessonIndex)
- $('record').href=c.url
+ $('record').href=c.url;$('record').textContent=current.ninja===15?'Исходная партия до развилки ↗':'Партия ↗'
 }
 function taskFromAPI({game,puzzle}){
  let b=new Chess()
@@ -141,10 +143,11 @@ function askPuzzle(solved){
 function configure(){
  $('color').textContent=whiteSide?'Вы за белых':'Вы за чёрных'
  $('board').setAttribute('aria-label',whiteSide?'Доска со стороны белых':'Доска со стороны чёрных')
+ $('link').textContent=current?.ninja===15&&mode==='theory'?'Исходная партия до развилки ↗':'Открыть на Lichess ↗'
  $('origin').hidden=mode!=='theory'||j!==0
  $('analysis').hidden=true;$('more').hidden=true
  if(mode==='theory'){
-  $('tag').textContent=(topic===2?'Партия-пример':whiteSide?'SSMax788 · белые':'SSMax788 · чёрные')+' · '+(lessonIndex+1)+' / '+syllabus(topic).length
+  $('tag').textContent=(current.ninja===15?'Учебная ветка':current.ninja!==undefined?'Debut Ninja · практика':topic===2?'Партия-пример':whiteSide?'SSMax788 · белые':'SSMax788 · чёрные')+' · '+(lessonIndex+1)+' / '+syllabus(topic).length
   $('title').textContent=c.eco
   $('msg').textContent='Идея варианта. '+c.idea+(whiteSide?' Найдите ход за белых.':' Найдите ход за чёрных.')
   $('reviewNow').hidden=false;$('reviewNow').textContent='Разобрать план и ходы →'
@@ -163,10 +166,11 @@ $('yesMore').onclick=puzzle
 $('noMore').onclick=()=>openTopic(returnTopic)
 $('startPuzzle').onclick=()=>{returnTopic=0;puzzle()}
 $('personal').onclick=personal
-$('daily').onclick=()=>openTopic(2,syllabus(2).indexOf(weekday))
+$('daily').textContent='Сегодня · '+ninjaTopics[ninjaBank[ninjaWeek[weekday]].ninja][0]
+$('daily').onclick=()=>openTopic(2,ninjaWeek[weekday])
 $('topicButtons').replaceChildren(...topics.map((name,t)=>{
  let btn=document.createElement('button')
- btn.textContent=name+(t===1?' · белые · ':' · чёрные · ')+syllabus(t).length+' →'
+ btn.textContent=(t===2?'Гамбиты':name)+(t===1?' · белые · ':' · чёрные · ')+syllabus(t).length+' →'
  btn.onclick=()=>openTopic(t)
  return btn
 }))

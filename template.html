@@ -1,0 +1,92 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SSMax788 · Дебютная мастерская</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:0 4%;background:#f6f5ef;color:#183934;font:16px/1.45 system-ui}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:21px 0;border-bottom:1px solid #cdd7cf;margin-bottom:26px}header b{font-size:20px}main{display:grid;grid-template-columns:1.55fr 1fr;gap:4%;align-items:center}#board{position:relative;display:grid;grid-template-rows:repeat(8,1fr);grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:12px;overflow:hidden;touch-action:manipulation;box-shadow:0 7px 20px #163c3118}button,select{cursor:pointer;background:#15584c;color:white;border:0;padding:13px;border-radius:12px;font:600 15px system-ui}button:disabled,select,.soft{background:#e2e8de;color:#305449}button:disabled{cursor:default}#board button{position:relative;padding:0;border-radius:0;background:#f1e7cc;color:#526960}#board .dark{background:#7fa397;color:#fff}img,svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}#board .lit{background:#ffcb54}#board .sel{box-shadow:inset 0 0 0 4px #156ffe}i,u{position:absolute;font:600 10px system-ui;text-decoration:none}i{left:2px;top:0}u{bottom:0;right:2px}.dot:after{content:'';position:absolute;inset:39%;background:#12443aaa;border-radius:100%}.cap:after{inset:4%;background:none;border:4px solid #12443a80}
+h1{font:600 clamp(26px,3vw,38px)/1.1 Georgia;margin:13px 0}article button{width:100%;margin:5px 0}small,a,summary{color:#38675d}summary{cursor:pointer}#msg{padding:16px;border-radius:12px;background:#fff;margin:14px 0;min-height:105px}footer{margin:22px 0}details{margin:12px 0}progress{accent-color:#287c62;width:100%;height:8px}#tag{font-weight:bold;letter-spacing:1px;font-size:12px}#out{margin:8px 0;font-weight:600}select{padding:8px}
+@media(max-width:750px){body{max-width:550px}main{display:flex;flex-direction:column;gap:12px}section,article{width:100%}header{padding:10px 0;margin-bottom:10px}h1{font-size:24px;margin:6px 0}#msg{min-height:0;margin:6px 0;padding:10px}article button{padding:12px}footer{flex-wrap:wrap}}
+</style>
+<header><b>♞ SSMax788</b><span>Сегодня <strong id="clock"></strong> / 30 мин</span></header>
+<main><section><div id="board" aria-label="Шахматная доска со стороны чёрных"></div><div class="row"><b id="out"></b><small>Вы за чёрных</small></div></section>
+<article><div id="tag"></div><progress id="bar"></progress><h1 id="title"></h1>
+<div id="msg" aria-live="polite"></div>
+<button id="hint"></button><button id="go"></button>
+<div class="row"><button id="again" class="soft">Заново</button><button id="skip" class="soft">Отложить →</button></div>
+<details><summary>Как возникла позиция</summary><p id="hist"></p><a id="link" target="_blank" rel="noopener">Открыть партию на Lichess ↗</a></details>
+<details><summary>Как проходит урок</summary>Найдите ход из варианта Stockfish 17 на глубине 16. Другие ходы тоже могут быть сильными. После разбора сыграйте продолжение. Программа ответит за белых. Позиции с подсказками и ошибками вернутся для повторения. Прогресс хранится на этом устройстве.</details></article></main>
+<footer><label>Подсказка через <select id="delay"><option>5</option><option selected>10</option><option>20</option><option>30</option></select> с</label><select id="pool"><option>Все партии</option><option>Пуля</option><option>Блиц</option></select></footer>
+<details><summary>Мои занятия за 7 дней</summary><div id="week"></div></details>
+<script>
+const cards=DECK_JSON,icons=ICONS_JSON,$=id=>document.getElementById(id),names={k:'король',q:'ферзь',b:'слон',n:'конь',r:'ладья',p:'пешка'}
+let state={days:{},queue:[],delay:10,pool:0}
+try{Object.assign(state,JSON.parse(localStorage.coach788||'{}'))}catch{}
+function save(){try{localStorage.coach788=JSON.stringify(state)}catch{}}
+function day(n=0){let d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('ru-RU')}
+function today(){return state.days[day()]??={sec:0,done:0,solo:0}}
+let c,s,j,selected,start,level,won,helped,active=Date.now(),last
+function queue(){state.queue=cards.map((_,i)=>i).filter(i=>!state.pool||cards[i].pool.includes($('pool').value));save()}
+$('pool').selectedIndex=state.pool;$('delay').value=state.delay
+$('pool').onchange=()=>{state.pool=$('pool').selectedIndex;queue();load()}
+$('delay').onchange=()=>{state.delay=+$('delay').value;save();tick()}
+function load(){c=cards[state.queue[0]];helped=false;step(0)}
+function step(n){
+ j=n;s=c.steps[n];selected='';won=false;level=0;start=Date.now();active=start
+ $('tag').textContent=c.pool.toUpperCase()+' · '+c.freq+(c.freq<5?' ПАРТИИ':' ПАРТИЙ')+' С ЭТОЙ ОШИБКОЙ'
+ $('bar').max=Math.ceil((c.steps.length-1)/2);$('bar').value=j/2
+ $('title').textContent=j?'Продолжите вариант':'Найдите ход за чёрных'
+ $('out').textContent=j?'Белые сыграли '+c.steps[j-1].san:'Белые сыграли '+c.hist.split(' ').pop()
+ $('msg').textContent='Нажмите на чёрную фигуру, затем на поле, куда хотите её поставить.'
+ $('hist').textContent=c.eco+' · '+c.hist;$('link').href=c.url
+ $('go').hidden=true;$('hint').hidden=false;tick();draw()
+}
+const xy=a=>[750-100*'abcdefgh'.indexOf(a[0]),100*Number(a[1])-50]
+function draw(){
+ let b=$('board');b.replaceChildren()
+ let from=s.best.slice(0,2),to=s.best.slice(2,4)
+ for(let y=1;y<=8;y++)for(let x=0;x<8;x++){
+ let a='hgfedcba'[x]+y,p=(won?c.steps[j+1]:s).p[a],el=document.createElement('button')
+ el.id=a;el.className=(x+y)%2?'dark':'';el.ariaLabel=a+(p?' '+names[p.toLowerCase()]:'')
+ if((level||won)&&a===from||won&&a===to)el.classList.add('lit')
+ if(a===selected)el.classList.add('sel')
+ if(selected&&s.legal.some(m=>m.startsWith(selected+a)))el.classList.add('dot',p?'cap':'free')
+ el.innerHTML=(p?'<img alt="" src="'+icons[p]+'">':'')+(x?'':'<i>'+y+'</i>')+(y===8?'<u>'+a[0]+'</u>':'')
+ el.onclick=()=>move(a);b.append(el)
+ }
+ if(level===2&&!won){
+ let [x,y]=xy(from),[u,v]=xy(to)
+ b.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 800 800"><defs><marker id="tip" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0 L4 2 L0 4Z" fill="#e75216"/></marker></defs><line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="#e75216" stroke-width="16" stroke-linecap="round" marker-end="url(#tip)"/></svg>`)
+ }}
+function move(a){
+ active=Date.now();if(won)return
+ if(s.p[a]&&s.p[a]===s.p[a].toLowerCase()){selected=selected===a?'':a;draw();return}
+ if(!selected)return
+ let m=selected+a
+ if(!s.legal.some(z=>z.startsWith(m))){$('msg').textContent='Так ходить нельзя. Выберите отмеченное поле или другую фигуру.';return}
+ selected=''
+ if(!s.best.startsWith(m)){helped=true;$('msg').textContent='Это допустимый ход. В разборе выбран другой. Попробуйте ещё раз или запросите подсказку.';draw();return}
+ won=true;$('bar').value=j/2+1;$('out').textContent='Верно! '+s.san
+ $('msg').textContent=j?'Ваш ход '+s.san+'. '+(c.steps[j+1].san?'В этом варианте белые отвечают '+c.steps[j+1].san+'.':''):c.idea+' В партии вы сыграли '+c.played+'.'
+ $('title').textContent=j?'Ход найден':'Почему это работает'
+ $('hint').hidden=true;$('go').hidden=false
+ last=!c.steps[j+2]?.best
+ $('go').textContent=last?'Завершить урок →':'Ответ белых и мой ход →'
+ draw()
+}
+function rotate(back){let id=state.queue.shift();state.queue.splice(back?Math.min(2,state.queue.length):state.queue.length,0,id);save();load()}
+$('go').onclick=()=>{if(!last)return step(j+2);today().done++;if(!helped)today().solo++;rotate(helped)}
+$('again').onclick=()=>{helped=true;step(0)}
+$('skip').onclick=()=>rotate(true)
+$('hint').onclick=()=>{
+ if(won||Date.now()-start<state.delay*1000)return
+ level++;helped=true;let a=s.best.slice(0,2)
+ $('msg').textContent=level===1?'Посмотрите на выделенную фигуру. Это '+names[s.p[a]]+' на '+a+'. Какие поля ей доступны?':'Сыграйте по стрелке с '+a+' на '+s.best.slice(2,4)+'.'
+ tick();draw()
+}
+function tick(){
+ let left=Math.ceil(state.delay-(Date.now()-start)/1000)
+ $('hint').disabled=left>0||level>=2
+ $('hint').textContent=level>=2?'Стрелка показана':(level?'Показать стрелку':'Показать подсказку')+(left>0?' · '+left+' с':'')
+ let t=today().sec;$('clock').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
+ $('week').innerHTML=Array.from({length:7},(_,i)=>{let d=day(i),v=state.days[d];return d+' · '+Math.floor((v?.sec||0)/60)+' мин · уроков '+(v?.done||0)+' · самостоятельно '+(v?.solo||0)}).join('<br>')
+}
+if(!cards[state.queue[0]])queue();load()
+setInterval(()=>{if(!document.hidden&&Date.now()-active<90000){today().sec++;save()}tick()},1000)
+</script></html>

@@ -39,13 +39,13 @@ function openTopic(t,index=state.offset[t]){
  let x=list[lessonIndex]
  if(typeof x==='number')lesson(x)
  else{
- desk('theory');current=x
+ desk('theory');current=x;whiteSide=t===1
  let theme=t===2?[label(t,x),cards[first+x.name].idea,plans[x.name][1][1]+' '+plans[x.name][1][3]]:themes[t][[...new Set(library[t].map(v=>v.name))].indexOf(x.name)]
  const b=new Chess(x.fen)
  c={steps:buildSteps(b,x.line),eco:theme[0],hist:x.past.join(' '),url:'https://lichess.org/'+x.id,idea:theme[1],more:theme[2],played:x.played,real:x.real}
  courseDay=null;helped=false;step(0)
  }
- $('catalog').replaceChildren(...list.map((v,i)=>new Option((i+1)+'. '+(typeof v==='number'?cards[first+v].eco+' · основы':label(t,v)+' · ход '+((v.past.length+1)/2)),i)))
+ $('catalog').replaceChildren(...list.map((v,i)=>new Option((i+1)+'. '+(typeof v==='number'?cards[first+v].eco+' · основы':label(t,v)+' · ход '+(Math.floor(v.past.length/2)+1)),i)))
  $('catalog').value=lessonIndex
 }
 function nextTheory(){openTopic(topic,lessonIndex+1)}
@@ -56,7 +56,7 @@ function buildSteps(b,line){
   let p=boardMap(b),legal=b.moves({verbose:true}).map(m=>m.lan)
   let m=b.move(best),targets=b.board().flat().filter(v=>v&&v.color!==m.color&&v.type!=='p'&&b.attackers(v.square,m.color).includes(m.to))
   const center=['e4','d4','e5','d5'].filter(sq=>b.attackers(sq,m.color).includes(m.to))
-  let why=(m.isKingsideCastle()||m.isQueensideCastle())?'Рокировка уводит короля из центра и выводит ладью.':(m.captured?'Взятие на '+m.to+' ('+names[m.captured]+'). ':'')+(b.isCheck()?'Шах. ':targets.length?'Под ударом '+targets.map(v=>names[v.type]+' '+v.square).join(', ')+'. ':center.length?'Контроль центра — '+center.join(', ')+'. ':m.from[1]==='8'?'Фигура выходит с начальной горизонтали. ':'Фигура переходит на '+m.to+'.')
+  let why=(m.isKingsideCastle()||m.isQueensideCastle())?'Рокировка уводит короля из центра и выводит ладью.':(m.captured?'Взятие на '+m.to+' ('+names[m.captured]+'). ':'')+(b.isCheck()?'Шах. ':targets.length?'Под ударом '+targets.map(v=>names[v.type]+' '+v.square).join(', ')+'. ':center.length?'Контроль центра — '+center.join(', ')+'. ':m.from[1]===(m.color==='w'?'1':'8')?'Фигура выходит с начальной горизонтали. ':'Фигура переходит на '+m.to+'.')
   steps.push({p,legal,best,alts,san:m.san,why})
  }
  steps.push({p:boardMap(b)})
@@ -69,8 +69,8 @@ function reviewTheory(i=0,deep=false){
  let t=c.steps[i],w=c.steps[i+1]
  frame=t.p;draw();arrows([t.best])
  $('reviewTitle').textContent=c.eco+' · '+(i/2+1)+' из '+Math.floor(c.steps.length/2)
- $('out').textContent='План чёрных · '+t.san
- $('why').textContent=(i?'':('В партии '+c.played+'. '))+'Stockfish предлагает '+t.san+'. '+t.why+(w.best?' Ответ белых — '+w.san+'. '+w.why:'')
+ $('out').textContent=(whiteSide?'План белых · ':'План чёрных · ')+t.san
+ $('why').textContent=(i?'':('В партии '+c.played+'. '))+'Stockfish предлагает '+t.san+'. '+t.why+(w.best?(whiteSide?' Ответ чёрных — ':' Ответ белых — ')+w.san+'. '+w.why:'')
  $('deep').textContent=deep?c.more+' Проследите ход '+t.best.slice(0,2)+' → '+t.best.slice(2,4)+'. Сравните, какие поля фигура контролирует до и после хода.':''
  $('goal').textContent=c.idea
  $('previous').disabled=i===0
@@ -139,12 +139,14 @@ function askPuzzle(solved){
  $('solutionLink').href=c.url
 }
 function configure(){
+ $('color').textContent=whiteSide?'Вы за белых':'Вы за чёрных'
+ $('board').setAttribute('aria-label',whiteSide?'Доска со стороны белых':'Доска со стороны чёрных')
  $('origin').hidden=mode!=='theory'||j!==0
  $('analysis').hidden=true;$('more').hidden=true
  if(mode==='theory'){
-  $('tag').textContent=(topic===2?'Партия-пример':'SSMax788 · чёрные')+' · '+(lessonIndex+1)+' / '+syllabus(topic).length
+  $('tag').textContent=(topic===2?'Партия-пример':whiteSide?'SSMax788 · белые':'SSMax788 · чёрные')+' · '+(lessonIndex+1)+' / '+syllabus(topic).length
   $('title').textContent=c.eco
-  $('msg').textContent='Идея варианта. '+c.idea+' Найдите ход за чёрных.'
+  $('msg').textContent='Идея варианта. '+c.idea+(whiteSide?' Найдите ход за белых.':' Найдите ход за чёрных.')
   $('reviewNow').hidden=false;$('reviewNow').textContent='Разобрать план и ходы →'
  }else if(mode==='puzzle'){
   $('color').textContent=whiteSide?'Вы за белых':'Вы за чёрных'
@@ -164,7 +166,7 @@ $('personal').onclick=personal
 $('daily').onclick=()=>openTopic(2,syllabus(2).indexOf(weekday))
 $('topicButtons').replaceChildren(...topics.map((name,t)=>{
  let btn=document.createElement('button')
- btn.textContent=name+' · '+syllabus(t).length+' →'
+ btn.textContent=name+(t===1?' · белые · ':' · чёрные · ')+syllabus(t).length+' →'
  btn.onclick=()=>openTopic(t)
  return btn
 }))
@@ -173,7 +175,7 @@ async function origin(){
  lock(true);level=0;selected='';mark='';reply=''
  const b=new Chess()
  frame=boardMap(b);draw()
- $('msg').textContent='Следите за борьбой за центр. После последнего хода белых попробуйте сыграть сами.'
+ $('msg').textContent='Следите за борьбой за центр. После последнего хода соперника попробуйте сыграть сами.'
  for(let san of current.past){
   let side=b.turn(),n=b.moveNumber(),m=b.move(san)
   $('out').textContent=n+(side==='w'?'. ':'… ')+san

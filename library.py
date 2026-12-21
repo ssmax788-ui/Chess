@@ -16,7 +16,7 @@ def score(b,d):
  with cache:cache.execute('insert into scores values(?,?)',(k,json.dumps([cp,pv])))
  return cp,pv
 def make(b):
- initial=b.copy()
+ side=b.turn
  steps=[]
  for i in range(4):
   if b.is_game_over():break
@@ -27,16 +27,16 @@ def make(b):
    if a==m:continue
    san=b.san(a);b.push(a)
    av,seq=score(b,8)
-   alts[a.uci()]=[max(0,cp-av),seq.split()[:3],san,b.variation_san([chess.Move.from_uci(x) for x in seq.split()[:3]])]
+   alts[a.uci()]=[max(0,av-cp if side else cp-av),seq.split()[:3],san,b.variation_san([chess.Move.from_uci(x) for x in seq.split()[:3]])]
    b.pop()
   for token in pv.split()[:2]:
    a=b.parse_uci(token)
-   steps.append([token,b.san(a),alts if not b.turn else None])
+   steps.append([token,b.san(a),alts if b.turn==side else None])
    b.push(a)
-  if b.turn:break
+  if b.turn!=side:break
  return steps
 groups=defaultdict(list)
-for row in db.execute("""select id,title,pgn from games where black and pool in ('bullet','blitz') and (title like 'French Defense%' or title like "Queen's Gambit Declined%") order by stamp desc"""):
+for row in db.execute("""select id,title,pgn from games where pool in ('bullet','blitz') and (black and title like 'French Defense%' or not black and title like "Queen's Gambit Declined%") order by stamp desc"""):
  title=row['title']
  if 'Albin' in title:continue
  seq=re.sub(r'\{[^}]*\}|\d+\.+','',row['pgn'].split('\n\n')[1]).split()
@@ -49,7 +49,7 @@ for t,prefix in enumerate(['French','Queen']):
  for j in range(8):
   for name in names:
    for id,seq in groups[name]:
-    n=2*(4+j%6)+1
+    n=2*(4+j%6)+(1-t)
     key=' '.join(seq[:n])
     if key in seen or any(x[0]==id for x in sets[t]):continue
     seen.add(key);sets[t].append((id,name,seq,n));break

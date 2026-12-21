@@ -15,7 +15,7 @@ h1{font:600 clamp(26px,3vw,38px)/1.1 Georgia;margin:13px 0}article button{width:
 </style>
 <header><b>♞ SSMax788</b><span>Сегодня <strong id="clock"></strong> / 30 мин</span></header>
 <div id="welcome"><small>ПЕРСОНАЛЬНАЯ ТРЕНИРОВКА · 30 МИНУТ</small><h1>Что будем изучать?</h1>
-<p>Выберите дебют за чёрных. Продолжайте в своём темпе. Кнопка «Хватит» переведёт к задачам.</p>
+<p>Выберите дебют. Продолжайте в своём темпе. Кнопка «Хватит» переведёт к задачам.</p>
 <div id="topicButtons"></div>
 <button id="startPuzzle">Задачи Lichess →</button><small id="dailyStatus"></small>
 <div class="row"><button id="daily" class="soft">Гамбит дня</button><button id="personal" class="soft">Мои ошибки</button></div></div>
@@ -86,8 +86,8 @@ function step(n){
  $('tag').textContent=!c.freq?'УЧЕБНЫЙ ВАРИАНТ · '+c.eco:c.pool.toUpperCase()+' · '+c.freq+(c.freq<5?' ПАРТИИ':' ПАРТИЙ')+' С ЭТОЙ ОШИБКОЙ'
  $('bar').max=Math.ceil((c.steps.length-1)/2);$('bar').value=j/2
  $('title').textContent=j?'Продолжите вариант':'Найдите ход за чёрных'
- $('out').textContent=j?'Белые сыграли '+c.steps[j-1].san:'Белые сыграли '+c.hist.split(' ').pop()
- $('msg').textContent='Нажмите на чёрную фигуру, затем на поле, куда хотите её поставить.'
+ $('out').textContent=(whiteSide?'Чёрные сыграли ':'Белые сыграли ')+(j?c.steps[j-1].san:c.hist.split(' ').pop())
+ $('msg').textContent='Нажмите на свою фигуру, затем на поле, куда хотите её поставить.'
  $('link').hidden=!c.url
  if(mode==='classic')$('msg').textContent=n?'Продолжите гамбит за чёрных.':'Сыграйте '+c.eco+'. Нажмите на фигуру и поле назначения.'
  $('hist').textContent=c.eco+' · '+c.hist;$('link').href=c.url
@@ -146,7 +146,7 @@ async function demo(m,actual=(!j&&c.real?.[0]===m)){
  for(let [i,x] of [m,...moves].entries()){
  if(actual&&i)text+=' '+x.slice(0,2)+'–'+x.slice(2,4)
  let target=frame[x.slice(2,4)]
- if(i&&target)captured.push((i%2?'Белые':'Чёрные')+' берут на '+x.slice(2,4)+' ('+names[target.toLowerCase()]+')')
+ if(i&&target)captured.push((Boolean(i%2)!==whiteSide?'Белые':'Чёрные')+' берут на '+x.slice(2,4)+' ('+names[target.toLowerCase()]+')')
  await slide(x,i?'reply':bad?'bad':'other')
  await pause(180)
  }

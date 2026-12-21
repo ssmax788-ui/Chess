@@ -103,5 +103,5 @@ $('seek').oninput=e=>seek(+e.target.value)
 $('backOne').onclick=()=>seek(cursor-1)
 $('one').onclick=()=>seek(cursor+1)
 $('deeper').onclick=()=>startGuide(true)
-$('understood').onclick=()=>{today()['clear'+courseDay]=true;save();schedule();personal()}
+$('understood').onclick=()=>{today()['clear'+courseDay]=true;save();schedule();nextTheory()}
 $('train').onclick=()=>lesson(courseDay)

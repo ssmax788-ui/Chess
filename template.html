@@ -11,19 +11,29 @@ h1{font:600 clamp(26px,3vw,38px)/1.1 Georgia;margin:13px 0}article button{width:
 #plan .current{background:#fdca68;color:#183934}#plan p{margin:8px 0}
 #out{font-size:14px}#msg{min-height:80px}#board img{will-change:transform}
 #seek{accent-color:#175c4b;flex:1;min-width:0}#study #source{display:block;font-size:14px;margin:12px 0;overflow-wrap:anywhere}#extra:not(:empty){padding:12px;background:#fff;border-left:3px solid #e9af48;border-radius:6px}#study button{padding:11px 6px}#study button:disabled{opacity:.55}#study h1{font-size:27px}
+[hidden]{display:none!important}#welcome{max-width:620px;margin:6vh auto}#welcome button,#catalog{width:100%;margin:7px 0;text-align:left;padding:16px;font-size:17px}#catalog{margin:14px 0;font-size:15px}#startPuzzle{background:#a75024}#dailyStatus{display:block;margin-bottom:12px}#topicButtons button:hover{background:#267965}#why,#deep:not(:empty){background:white;padding:13px;border-radius:12px;margin:10px 0}#desk{min-width:0}article{min-width:0}#welcome .row button{font-size:14px}
 </style>
 <header><b>♞ SSMax788</b><span>Сегодня <strong id="clock"></strong> / 30 мин</span></header>
+<div id="welcome"><small>ПЕРСОНАЛЬНАЯ ТРЕНИРОВКА · 30 МИНУТ</small><h1>Что будем изучать?</h1>
+<p>Выберите дебют за чёрных. Продолжайте в своём темпе. Кнопка «Хватит» переведёт к задачам.</p>
+<div id="topicButtons"></div>
+<button id="startPuzzle">Задачи Lichess →</button><small id="dailyStatus"></small>
+<div class="row"><button id="daily" class="soft">Гамбит дня</button><button id="personal" class="soft">Мои ошибки</button></div></div>
+<div id="desk" hidden><div class="row"><button id="home" class="soft">← Темы</button><button id="finish">Хватит · к задачам →</button></div>
+<select id="catalog" aria-label="Выберите вариант"></select>
 <details id="plan"><summary>Бандитский Петербург · 30 мин · план дня</summary>
 <p>5 мин · Повторите вчерашний вариант без подсказок.<br>15 мин · Сыграйте гамбит, изучите план и разберите партию. Повторите без подсказок.<br>10 мин · Вернитесь к ошибкам в своих партиях.</p>
 <div id="schedule"></div></details>
-<div class="row" style="margin-bottom:14px"><button id="daily">Гамбит дня</button><button id="personal" class="soft">Мои ошибки</button></div>
-<main><section><div id="board" aria-label="Шахматная доска со стороны чёрных"></div><div class="row"><b id="out"></b><small>Вы за чёрных</small></div></section>
+<main><section><div id="board" aria-label="Шахматная доска со стороны чёрных"></div><div class="row"><b id="out"></b><small id="color">Вы за чёрных</small></div></section>
 <article><div id="practice"><div id="tag"></div><progress id="bar"></progress><h1 id="title"></h1>
 <div id="msg" aria-live="polite"></div>
-<button id="replay" class="soft" hidden>Повторить разбор</button><button id="hint"></button><button id="go"></button>
+<div id="more" hidden><button id="yesMore">Да, ещё задачу</button><button id="noMore" class="soft">Нет</button><a id="solutionLink" target="_blank" rel="noopener">На Lichess ↗</a></div>
+<button id="origin" class="soft" hidden>▶ Как возникла позиция</button><button id="replay" class="soft" hidden>Повторить разбор</button><button id="hint"></button><button id="go"></button>
 <div class="row"><button id="again" class="soft">Заново</button><button id="skip" class="soft">Отложить →</button></div>
 <details><summary>Как возникла позиция</summary><p id="hist"></p><a id="link" target="_blank" rel="noopener">Открыть партию на Lichess ↗</a></details>
-<details><summary>Как проходит урок</summary>В личных уроках найдите ход Stockfish 17 на глубине 16. В гамбитах разучите заданный вариант. Красный означает заметную потерю по оценке движка, жёлтый — другой ход. Синим отмечен ответ белых. Другие ходы тоже могут быть сильными. После разбора сыграйте продолжение. Программа ответит за белых. Позиции с подсказками и ошибками вернутся для повторения. Прогресс хранится на этом устройстве.</details><button id="reviewNow" class="soft">План и пример партии →</button></div>
+<details><summary>Как проходит урок</summary>В теории найдите ход Stockfish 17 на глубине 13. Ответы на отклонения рассчитаны на глубине 8 и приблизительны. В разделе «Мои ошибки» глубина основного анализа 16. В гамбитах разучите заданный вариант. Красный означает заметную потерю по оценке движка, жёлтый — другой ход. Синим отмечен ответ белых. Другие ходы тоже могут быть сильными. После разбора сыграйте продолжение. Программа ответит за белых. Позиции с подсказками и ошибками вернутся для повторения. Прогресс хранится на этом устройстве.</details><button id="reviewNow" class="soft">План и пример партии →</button></div>
+<div id="analysis" hidden><small id="reviewTitle"></small><h1>Что даёт этот ход?</h1><p id="goal"></p><div id="why"></div><div id="deep"></div>
+<b id="question">Всё понятно?</b><button id="continue"></button><button id="explain" class="soft">Объясни подробнее</button><div class="row"><button id="previous" class="soft">Назад</button><button id="repeatLine" class="soft">Сыграть</button></div><a id="record" target="_blank" rel="noopener">Партия ↗</a></div>
 <div id="study" hidden>
 <small id="phase"></small><h1 id="caption"></h1>
 <div id="note" aria-live="polite"></div><p id="extra"></p>
@@ -33,9 +43,9 @@ h1{font:600 clamp(26px,3vw,38px)/1.1 Georgia;margin:13px 0}article button{width:
 <div id="answer" hidden><button id="understood">Да, всё понял · к моим ошибкам</button><button id="deeper" class="soft">Нет, объясни подробнее</button></div>
 <button id="advance"></button>
 <div class="row"><button class="soft" id="prev">← Назад</button><button id="train" class="soft">Сыграть заново</button></div></div></article></main>
-<footer><label>Подсказка через <select id="delay"><option>5</option><option selected>10</option><option>20</option><option>30</option></select> с</label><select id="pool"><option>Все партии</option><option>Пуля</option><option>Блиц</option></select></footer>
+<footer><label>Подсказка через <select id="delay"><option>5</option><option selected>10</option><option>20</option><option>30</option></select> с</label><select id="pool"><option>Все партии</option><option>Пуля</option><option>Блиц</option></select></footer></div>
 <details><summary>Мои занятия за 7 дней</summary><div id="week"></div></details>
-<script>
+<script>CHESS_LIB</script><script>
 const cards=DECK_JSON,icons=ICONS_JSON,$=id=>document.getElementById(id),names={k:'король',q:'ферзь',b:'слон',n:'конь',r:'ладья',p:'пешка'}
 let state={days:{},queue:[],delay:10,pool:0}
 try{Object.assign(state,JSON.parse(localStorage.coach788||'{}'))}catch{}
@@ -47,7 +57,7 @@ let c,s,j,selected,start,level,won,helped,active=Date.now(),last
 const first=cards.findIndex(x=>!x.freq),weekday=(new Date().getDay()+6)%7
 function lesson(d){
  if(busy)return
- courseDay=d;c=cards[first+d];helped=false;step(0)
+ desk('classic');courseDay=d;c=cards[first+d];helped=false;step(0)
  $('plan').open=false
 }
 function personal(){if(!busy){$('plan').open=false;load()}}
@@ -61,13 +71,13 @@ function schedule(){
  el.textContent=(!$('schedule').childElementCount?'Вчера':['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][n])+' · '+cards[first+n].eco+(today()['g'+n]?' ✓ '+today()['g'+n]:'')
  if(today()['clear'+n])el.textContent+=' · Понятно'
  if(n===weekday)el.className='current'
- el.onclick=()=>lesson(n);$('schedule').append(el)
+ el.onclick=()=>openTopic(2,syllabus(2).indexOf(n));$('schedule').append(el)
  }}
 function queue(){state.queue=cards.map((_,i)=>i).filter(i=>i<first&&(!state.pool||cards[i].pool.includes($('pool').value)));save()}
 $('pool').selectedIndex=state.pool;$('delay').value=state.delay
 $('pool').onchange=()=>{state.pool=$('pool').selectedIndex;queue();load()}
 $('delay').onchange=()=>{state.delay=+$('delay').value;save();tick()}
-function load(){courseDay=null;c=cards[state.queue[0]];helped=false;step(0)}
+function load(){desk("mistakes");courseDay=null;c=cards[state.queue[0]];helped=false;step(0)}
 function step(n){
  exitGuide();$('reviewNow').hidden=courseDay===null
  $('replay').hidden=true
@@ -79,23 +89,23 @@ function step(n){
  $('out').textContent=j?'Белые сыграли '+c.steps[j-1].san:'Белые сыграли '+c.hist.split(' ').pop()
  $('msg').textContent='Нажмите на чёрную фигуру, затем на поле, куда хотите её поставить.'
  $('link').hidden=!c.url
- if(!c.freq)$('msg').textContent=n?'Продолжите гамбит за чёрных.':'Сыграйте '+c.eco+'. Нажмите на фигуру и поле назначения.'
+ if(mode==='classic')$('msg').textContent=n?'Продолжите гамбит за чёрных.':'Сыграйте '+c.eco+'. Нажмите на фигуру и поле назначения.'
  $('hist').textContent=c.eco+' · '+c.hist;$('link').href=c.url
- $('go').hidden=true;$('hint').hidden=false;tick();draw()
+ $('go').hidden=true;$('hint').hidden=false;configure();tick();draw()
 }
-const xy=a=>[750-100*'abcdefgh'.indexOf(a[0]),100*Number(a[1])-50]
+const xy=a=>whiteSide?[50+100*"abcdefgh".indexOf(a[0]),850-100*Number(a[1])]:[750-100*'abcdefgh'.indexOf(a[0]),100*Number(a[1])-50]
 function draw(){
  let b=$('board');b.replaceChildren()
  let from=s.best.slice(0,2),to=s.best.slice(2,4)
  for(let y=1;y<=8;y++)for(let x=0;x<8;x++){
- let a='hgfedcba'[x]+y,p=(frame||s.p)[a],el=document.createElement('button')
+ let a=whiteSide?'abcdefgh'[x]+(9-y):'hgfedcba'[x]+y,p=(frame||s.p)[a],el=document.createElement('button')
  el.id=a;el.className=(x+y)%2?'dark':'';el.ariaLabel=a+(p?' '+names[p.toLowerCase()]:'')
  if(!frame&&level&&a===from)el.classList.add('lit')
  if(mark.includes(a))el.classList.add(kind)
  if(reply===a)el.classList.add('reply')
  if(a===selected)el.classList.add('sel')
  if(selected&&s.legal.some(m=>m.startsWith(selected+a)))el.classList.add('dot',p?'cap':'free')
- el.innerHTML=(p?'<img alt="" src="'+icons[p]+'">':'')+(x?'':'<i>'+y+'</i>')+(y===8?'<u>'+a[0]+'</u>':'')
+ el.innerHTML=(p?'<img alt="" src="'+icons[p]+'">':'')+(x?'':'<i>'+a[1]+'</i>')+(y===8?'<u>'+a[0]+'</u>':'')
  el.onclick=()=>{if(guide===null)move(a)};b.append(el)
  }
  if(level===2&&!won&&!frame){
@@ -105,7 +115,7 @@ function draw(){
 const pause=ms=>new Promise(r=>setTimeout(r,ms))
 function lock(value){
  busy=value
- for(let id of ['go','replay','again','skip','pool','delay','daily','personal'])$(id).disabled=value
+ for(let id of ['origin','home','finish','catalog','reviewNow','go','replay','again','skip','pool','delay','daily','personal'])$(id).disabled=value
  $('hint').hidden=value||won
 }
 async function slide(m,color){
@@ -128,8 +138,8 @@ async function demo(m,actual=(!j&&c.real?.[0]===m)){
  lock(true);selected='';frame={...s.p};reply=''
  const [loss,seq,san,line]=s.alts[m],real=!j&&c.real?.[0]===m
  const moves=actual?c.real.slice(1):seq
- const bad=loss>=65||real
- $('out').textContent=actual?'Из вашей партии':'Stockfish 17 · глубина 10'
+ const bad=loss>=65||(real&&mode!=='theory')
+ $('out').textContent=actual?'Из партии':mode==='theory'?'Stockfish · оценка 13/8':'Stockfish 17 · глубина 10'
  let text=actual?'В партии после '+san+' последовало':bad?'Ход '+san+' уступает по оценке движка.':'Ход '+san+' вне урока. Явной потери не видно.'
  let captured=[]
  $('msg').textContent=text
@@ -156,18 +166,21 @@ async function demo(m,actual=(!j&&c.real?.[0]===m)){
 async function move(a){
  if(busy)return
  active=Date.now();if(won)return
- if(s.p[a]&&s.p[a]===s.p[a].toLowerCase()){selected=selected===a?'':a;draw();return}
+ if(s.p[a]&&(whiteSide?s.p[a]===s.p[a].toUpperCase():s.p[a]===s.p[a].toLowerCase())){selected=selected===a?'':a;draw();return}
  if(!selected)return
  let m=selected+a
  if(!s.legal.some(z=>z.startsWith(m))){$(a).animate([{background:'#ee6762'},{background:'#ee6762',offset:0.6},{}],450);$('msg').textContent='Так ходить нельзя. Выберите отмеченное поле или другую фигуру.';return}
  selected=''
- if(!s.best.startsWith(m)){helped=true;return demo(s.legal.find(x=>x.startsWith(m)))}
+ if(!s.best.startsWith(m)){helped=true;if(mode==='puzzle'){
+ mark=m;kind='bad';draw();$('msg').textContent='Этот ход не входит в решение. Попробуйте ещё раз.';return
+ }return demo(s.legal.find(x=>x.startsWith(m)))}
  lock(true);frame={...s.p};reply='';$('replay').hidden=true
  await slide(s.best,'good')
  const white=c.steps[j+1],note=j?'Верно! '+s.san:c.idea+(c.freq?' В партии вы сыграли '+c.played+'.':'')
  if(white.best){await pause(95);await slide(white.best,'reply')}
  if(c.steps[j+2]?.best){
- step(j+2);$('msg').textContent=note+' Теперь ваш ход.'
+ let feedback=mode==='puzzle'?'Верно!':mode==='theory'?s.san+'. '+s.why:note
+ step(j+2);$('msg').textContent=feedback+' Теперь ваш ход.'
  }else{
  won=true;$('bar').value=$('bar').max
  $('out').textContent='Верно! '+s.san+(white.best?' · Ответ '+white.san:'')
@@ -179,27 +192,30 @@ async function move(a){
  save()
  }
  lock(false)
+ if(won&&mode==='puzzle')askPuzzle(true)
+ if(won&&mode==='theory')reviewTheory()
  if(won&&courseDay!==null)startGuide()
 }
 function rotate(back){let id=state.queue.shift();state.queue.splice(back?Math.min(2,state.queue.length):state.queue.length,0,id);save();load()}
 $('go').onclick=()=>courseDay===null?rotate(helped):lesson(courseDay)
 $('again').onclick=()=>{helped=true;step(0)}
-$('skip').onclick=()=>courseDay===null?rotate(true):lesson((courseDay+1)%7)
+$('skip').onclick=()=>mode==='puzzle'?askPuzzle(false):mode==='mistakes'?rotate(true):nextTheory()
 $('hint').onclick=()=>{
  if(won||Date.now()-start<state.delay*1000)return
  level++;helped=true;let a=s.best.slice(0,2)
- $('msg').textContent=level===1?'Посмотрите на выделенную фигуру. Это '+names[s.p[a]]+' на '+a+'. Какие поля ей доступны?':'Сыграйте по стрелке с '+a+' на '+s.best.slice(2,4)+'.'
+ $('msg').textContent=level===1?'Посмотрите на выделенную фигуру. Это '+names[s.p[a].toLowerCase()]+' на '+a+'. Какие поля ей доступны?':'Сыграйте по стрелке с '+a+' на '+s.best.slice(2,4)+'.'
  tick();draw()
 }
 function tick(){
  let left=Math.ceil(state.delay-(Date.now()-start)/1000)
- $('hint').disabled=left>0||level>=2
+ $('hint').disabled=busy||left>0||level>=2
  $('hint').textContent=level>=2?'Стрелка показана':(level?'Показать стрелку':'Показать подсказку')+(left>0?' · '+left+' с':'')
  let t=today().sec;$('clock').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
  $('week').innerHTML=Array.from({length:7},(_,i)=>{let d=day(i),v=state.days[d];return d+' · '+Math.floor((v?.sec||0)/60)+' мин · уроков '+(v?.done||0)+' · самостоятельно '+(v?.solo||0)}).join('<br>')
 }
 GUIDE_JS
-$('reviewNow').onclick=()=>{if(!busy){won=true;startGuide()}}
-if(!cards[state.queue[0]])queue();schedule();lesson(weekday)
+SESSION_JS
+$('reviewNow').onclick=()=>{if(!busy){won=true;mode==='theory'?reviewTheory():startGuide()}}
+if(!cards[state.queue[0]])queue();schedule();lesson(weekday);menu();refreshPuzzles();setInterval(refreshPuzzles,60000)
 setInterval(()=>{if(!document.hidden&&Date.now()-active<90000){today().sec++;save()}tick()},1000)
 </script></html>

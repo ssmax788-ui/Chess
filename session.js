@@ -1,0 +1,186 @@
+const topics=['Французская защита','Отказанный ферзевый гамбит','Гамбиты'],library=[0,1,2].map(n=>bank.filter(x=>x.topic===n))
+let topic=0,mode='menu',whiteSide=false,current=null,pending=false,lessonIndex=0,returnTopic=0
+state.offset??=[0,0,0];state.seen??=[]
+function menu(){
+ if(busy)return
+ exitGuide();mode='menu';whiteSide=false
+ $('welcome').hidden=false;$('desk').hidden=true
+ if(state.fetched===day())refreshPuzzles()
+ $('dailyStatus').textContent='Уровень задач · '+(state.rating||2171)+' · средний диапазон ±100'
+}
+function desk(m){
+ mode=m;whiteSide=false;exitGuide()
+ $('welcome').hidden=true;$('desk').hidden=false
+ $('plan').hidden=m!=='classic'
+ $('finish').hidden=m!=='classic'&&m!=='theory'
+ $('more').hidden=true;$('analysis').hidden=true;$('color').textContent='Вы за чёрных'
+ $('again').hidden=false;$('skip').hidden=false;$('reviewNow').hidden=true
+ $('skip').textContent=m==='puzzle'?'Пропустить':'Другой вариант →'
+ $('pool').hidden=m!=='mistakes'
+ $('catalog').hidden=m!=='classic'&&m!=='theory'
+ $('catalog').replaceChildren()
+ $('catalog').onchange=()=>openTopic(topic,+$('catalog').value)
+}
+function label(t,x){
+ if(t===2)return cards[first+x.name].eco
+ return themes[t][[...new Set(library[t].map(v=>v.name))].indexOf(x.name)][0]
+}
+function syllabus(t){
+ if(t<2)return library[t]
+ let arr=[]
+ for(let i=0;i<7;i++)arr.push(i,...library[2].filter(x=>x.name===i))
+ return arr
+}
+function openTopic(t,index=state.offset[t]){
+ if(busy)return
+ topic=t;returnTopic=(t+1)%3
+ let list=syllabus(t)
+ lessonIndex=index%list.length;state.offset[t]=lessonIndex;save()
+ let x=list[lessonIndex]
+ if(typeof x==='number')lesson(x)
+ else{
+ desk('theory');current=x
+ let theme=t===2?[label(t,x),cards[first+x.name].idea,plans[x.name][1][1]+' '+plans[x.name][1][3]]:themes[t][[...new Set(library[t].map(v=>v.name))].indexOf(x.name)]
+ const b=new Chess(x.fen)
+ c={steps:buildSteps(b,x.line),eco:theme[0],hist:x.past.join(' '),url:'https://lichess.org/'+x.id,idea:theme[1],more:theme[2],played:x.played,real:x.real}
+ courseDay=null;helped=false;step(0)
+ }
+ $('catalog').replaceChildren(...list.map((v,i)=>new Option((i+1)+'. '+(typeof v==='number'?cards[first+v].eco+' · основы':label(t,v)+' · ход '+((v.past.length+1)/2)),i)))
+ $('catalog').value=lessonIndex
+}
+function nextTheory(){openTopic(topic,lessonIndex+1)}
+function boardMap(b){return Object.fromEntries(b.board().flat().filter(Boolean).map(p=>[p.square,p.color==='b'?p.type:p.type.toUpperCase()]))}
+function buildSteps(b,line){
+ let steps=[]
+ for(let [best,_,alts] of line){
+  let p=boardMap(b),legal=b.moves({verbose:true}).map(m=>m.lan)
+  let m=b.move(best),targets=b.board().flat().filter(v=>v&&v.color!==m.color&&v.type!=='p'&&b.attackers(v.square,m.color).includes(m.to))
+  const center=['e4','d4','e5','d5'].filter(sq=>b.attackers(sq,m.color).includes(m.to))
+  let why=(m.isKingsideCastle()||m.isQueensideCastle())?'Рокировка уводит короля из центра и выводит ладью.':(m.captured?'Взятие на '+m.to+' ('+names[m.captured]+'). ':'')+(b.isCheck()?'Шах. ':targets.length?'Под ударом '+targets.map(v=>names[v.type]+' '+v.square).join(', ')+'. ':center.length?'Контроль центра — '+center.join(', ')+'. ':m.from[1]==='8'?'Фигура выходит с начальной горизонтали. ':'Фигура переходит на '+m.to+'.')
+  steps.push({p,legal,best,alts,san:m.san,why})
+ }
+ steps.push({p:boardMap(b)})
+ return steps
+}
+function reviewTheory(i=0,deep=false){
+ if(busy)return
+ won=true;selected='';level=0;reply='';mark=''
+ $('practice').hidden=true;$('analysis').hidden=false
+ let t=c.steps[i],w=c.steps[i+1]
+ frame=t.p;draw();arrows([t.best])
+ $('reviewTitle').textContent=c.eco+' · '+(i/2+1)+' из '+Math.floor(c.steps.length/2)
+ $('out').textContent='План чёрных · '+t.san
+ $('why').textContent=(i?'':('В партии '+c.played+'. '))+'Stockfish предлагает '+t.san+'. '+t.why+(w.best?' Ответ белых — '+w.san+'. '+w.why:'')
+ $('deep').textContent=deep?c.more+' Проследите ход '+t.best.slice(0,2)+' → '+t.best.slice(2,4)+'. Сравните, какие поля фигура контролирует до и после хода.':''
+ $('goal').textContent=c.idea
+ $('previous').disabled=i===0
+ $('previous').onclick=()=>reviewTheory(i-2,deep)
+ let end=!c.steps[i+2]?.best
+ $('continue').textContent=end?'Да, всё понял · новый вариант →':'Следующая идея →'
+ $('continue').onclick=()=>end?nextTheory():reviewTheory(i+2,deep)
+ $('question').hidden=!end
+ $('explain').onclick=()=>reviewTheory(0,true)
+ $('repeatLine').onclick=()=>openTopic(topic,lessonIndex)
+ $('record').href=c.url
+}
+function taskFromAPI({game,puzzle}){
+ let b=new Chess()
+ for(let san of game.pgn.split(' '))b.move(san)
+ let fen=b.fen(),last=b.history({verbose:true}).at(-1).lan
+ for(let m of puzzle.solution)b.move(m)
+ return [puzzle.id,puzzle.rating,fen,puzzle.solution,last]
+}
+async function refreshPuzzles(){
+ if(pending||state.fetched===day()||Date.now()<(state.retry||0))return
+ pending=true
+ try{
+  const get=async path=>{
+   const r=await fetch('https://lichess.org/api/'+path,{signal:AbortSignal.timeout(12000)})
+   if(!r.ok)throw Error(r.status)
+   return r.json()
+  }
+  let profile=await get('user/SSMax788')
+  state.rating=profile.perfs.puzzle.rating
+  let a=await get('puzzle/batch/mix?nb=50&difficulty='+(state.rating>1900?'hardest':state.rating>1650?'harder':'normal'))
+  const fresh=[]
+  for(let item of a.puzzles){
+   if(Math.abs(item.puzzle.rating-state.rating)>100||item.puzzle.solution.some(m=>m.length>4&&m[4]!=='q'))continue
+   try{fresh.push(taskFromAPI(item))}catch{}
+  }
+  state.fresh=fresh;state.fetched=day()
+ }catch{state.retry=Date.now()+600000}
+ finally{
+  pending=false;save()
+  $('dailyStatus').textContent='Задачи · '+(state.rating||2171)+' ±100 · '+(state.fetched===day()&&state.fresh?.length?'обновлено сегодня':'резерв Lichess')
+ }
+}
+function puzzle(){
+ if(busy)return
+ refreshPuzzles()
+ const target=state.rating||2171
+ const daily=state.fetched===day()?state.fresh||[]:[]
+ let pool=reserve.filter(x=>Math.abs(x[1]-target)<=100)
+ if(!pool.length)pool=reserve.slice().sort((a,b)=>Math.abs(a[1]-target)-Math.abs(b[1]-target)).slice(0,100)
+ const rot=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000)*31%pool.length
+ const list=[...daily,...pool.slice(rot),...pool.slice(0,rot)]
+ let task=list.find(x=>!state.seen.includes(x[0]))
+ if(!task){state.seen=[];task=list[0]}
+ const [id,rating,fen,solution,last]=task
+ const b=new Chess(fen)
+ desk('puzzle');whiteSide=b.turn()==='w';courseDay=null;helped=false
+ c={eco:'Задача Lichess · '+rating,steps:buildSteps(b,solution.map(m=>[m])),hist:'Последний ход '+last,idea:'Решение найдено',url:'https://lichess.org/training/'+id,id,last}
+ state.seen.push(id);save();step(0)
+}
+function askPuzzle(solved){
+ won=true;$('more').hidden=false;$('hint').hidden=true;$('go').hidden=true;$('again').hidden=true;$('skip').hidden=true
+ $('title').textContent='Ещё задача?'
+ $('msg').textContent=solved?'Верно! '+c.steps.filter(x=>x.best).map(x=>x.san).join(' · '):'Задача пропущена. Можно вернуться к ней на Lichess.'
+ $('noMore').textContent='Нет · '+topics[returnTopic]+' →'
+ $('solutionLink').href=c.url
+}
+function configure(){
+ $('origin').hidden=mode!=='theory'||j!==0
+ $('analysis').hidden=true;$('more').hidden=true
+ if(mode==='theory'){
+  $('tag').textContent=(topic===2?'Партия-пример':'SSMax788 · чёрные')+' · '+(lessonIndex+1)+' / '+syllabus(topic).length
+  $('title').textContent=c.eco
+  $('msg').textContent='Идея варианта. '+c.idea+' Найдите ход за чёрных.'
+  $('reviewNow').hidden=false;$('reviewNow').textContent='Разобрать план и ходы →'
+ }else if(mode==='puzzle'){
+  $('color').textContent=whiteSide?'Вы за белых':'Вы за чёрных'
+  $('tag').textContent=c.eco+' · '+(state.fresh?.some(x=>x[0]===c.id)?'API':'резерв')
+  $('title').textContent=whiteSide?'Ход белых':'Ход чёрных'
+  $('out').textContent='Последний ход · '+(j?c.steps[j-1].san:c.last)
+  $('msg').textContent='Найдите сильнейшее продолжение. Ответ соперника появится автоматически.'
+  if(!j){mark=c.last;kind='good'}
+ }else $('reviewNow').textContent='План и пример партии →'
+}
+$('finish').onclick=puzzle
+$('home').onclick=menu
+$('yesMore').onclick=puzzle
+$('noMore').onclick=()=>openTopic(returnTopic)
+$('startPuzzle').onclick=()=>{returnTopic=0;puzzle()}
+$('personal').onclick=personal
+$('daily').onclick=()=>openTopic(2,syllabus(2).indexOf(weekday))
+$('topicButtons').replaceChildren(...topics.map((name,t)=>{
+ let btn=document.createElement('button')
+ btn.textContent=name+' · '+syllabus(t).length+' →'
+ btn.onclick=()=>openTopic(t)
+ return btn
+}))
+async function origin(){
+ if(busy)return
+ lock(true);level=0;selected='';mark='';reply=''
+ const b=new Chess()
+ frame=boardMap(b);draw()
+ $('msg').textContent='Следите за борьбой за центр. После последнего хода белых попробуйте сыграть сами.'
+ for(let san of current.past){
+  let side=b.turn(),n=b.moveNumber(),m=b.move(san)
+  $('out').textContent=n+(side==='w'?'. ':'… ')+san
+  mark='';reply=''
+  await slide(m.lan,side==='w'?'reply':'good')
+  frame=boardMap(b);draw();await pause(170)
+ }
+ lock(false);step(0)
+}
+$('origin').onclick=origin

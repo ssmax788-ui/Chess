@@ -1,10 +1,10 @@
-const topics=['Французская защита','Отказанный ферзевый гамбит','Гамбиты'],library=[0,1,2].map(n=>bank.filter(x=>x.topic===n))
+const topics=['Французская защита','Отказанный ферзевый гамбит','Гамбиты','Позиционная игра'],library=[0,1,2].map(n=>bank.filter(x=>x.topic===n)).concat([strategyBank])
 let topic=0,mode='menu',whiteSide=false,current=null,pending=false,lessonIndex=0,returnTopic=0
 state.offset??=[0,0,0];state.seen??=[]
 function menu(){
  if(busy)return
  sfSet(null);exitGuide();mode='menu';whiteSide=false
- $('welcome').hidden=false;$('desk').hidden=true
+ dashboard();$('welcome').hidden=false;$('desk').hidden=true
  if(state.fetched===day())refreshPuzzles()
  $('dailyStatus').textContent='Уровень задач · '+(state.rating||2171)+' · средний диапазон ±100'
 }
@@ -22,27 +22,28 @@ function desk(m){
  $('catalog').onchange=()=>openTopic(topic,+$('catalog').value)
 }
 function label(t,x){
+ if(t===3)return positional[library[3].indexOf(x)][0]
  if(x.ninja!==undefined)return ninjaTopics[x.ninja][0]
  if(t===2)return cards[first+x.name].eco
  return themes[t][[...new Set(library[t].map(v=>v.name))].indexOf(x.name)][0]
 }
 function syllabus(t){
- if(t<2)return library[t]
+ if(t!==2)return library[t]
  let arr=[...ninjaBank]
  for(let i=0;i<7;i++)arr.push(i,...library[2].filter(x=>x.name===i))
  return arr
 }
 function openTopic(t,index=t===2?(state.ninjaOffset??0):state.offset[t]){
  if(busy)return
- topic=t;returnTopic=(t+1)%3
+ topic=t;returnTopic=(t+1)%4
  let list=syllabus(t)
  lessonIndex=index%list.length;if(t===2)state.ninjaOffset=lessonIndex;else state.offset[t]=lessonIndex;save()
  let x=list[lessonIndex]
  if(typeof x==='number')lesson(x)
  else{
- desk('theory');current=x;whiteSide=t===1
+ desk('theory');current=x;whiteSide=x.fen.split(" ")[1]==="w"
  sources(x)
- let theme=x.ninja!==undefined?ninjaTopics[x.ninja]:t===2?[label(t,x),cards[first+x.name].idea,plans[x.name][1][1]+' '+plans[x.name][1][3]]:themes[t][[...new Set(library[t].map(v=>v.name))].indexOf(x.name)]
+ let theme=t===3?positional[lessonIndex]:x.ninja!==undefined?ninjaTopics[x.ninja]:t===2?[label(t,x),cards[first+x.name].idea,plans[x.name][1][1]+' '+plans[x.name][1][3]]:themes[t][[...new Set(library[t].map(v=>v.name))].indexOf(x.name)]
  const b=new Chess(x.fen)
  c={steps:buildSteps(b,x.line),eco:theme[0],hist:x.past.join(' '),url:'https://lichess.org/'+x.id,idea:theme[1],more:theme[2],played:x.played,real:x.real}
  courseDay=null;helped=false;step(0)
@@ -73,8 +74,10 @@ function reviewTheory(i=0,deep=false){
  $('reviewTitle').textContent=c.eco+' · '+(i/2+1)+' из '+Math.floor(c.steps.length/2)
  $('out').textContent=(whiteSide?'План белых · ':'План чёрных · ')+t.san
  $('why').textContent=(i||!c.played?'':('В партии '+c.played+'. '))+'Stockfish предлагает '+t.san+'. '+t.why+(w.best?(whiteSide?' Ответ чёрных — ':' Ответ белых — ')+w.san+'. '+w.why:'')
- $('deep').textContent=deep?c.more+' Проследите ход '+t.best.slice(0,2)+' → '+t.best.slice(2,4)+'. Сравните, какие поля фигура контролирует до и после хода.':''
- $('goal').textContent=c.idea
+ $('deep').textContent=deep?(positionalMode?'Вернитесь к своему плану. Что изменится после лучшего ответа соперника?':c.more)+' Проследите ход '+t.best.slice(0,2)+' → '+t.best.slice(2,4)+'. Сравните, какие поля фигура контролирует до и после хода.':''
+ const positionalMode=topic===3
+ $('savedNote').textContent=positionalMode&&state.notes[current.id]?'Ваш план · '+state.notes[current.id]:''
+ $('goal').textContent=positionalMode?c.more:c.idea
  $('previous').disabled=i===0
  $('previous').onclick=()=>reviewTheory(i-2,deep)
  let end=!c.steps[i+2]?.best
@@ -102,7 +105,7 @@ async function refreshPuzzles(){
    return r.json()
   }
   let profile=await get('user/SSMax788')
-  state.rating=profile.perfs.puzzle.rating
+  state.rating=profile.perfs.puzzle.rating;state.blitz=profile.perfs.blitz?.rating;state.bullet=profile.perfs.bullet?.rating
   let a=await get('puzzle/batch/mix?nb=50&difficulty='+(state.rating>1900?'hardest':state.rating>1650?'harder':'normal'))
   const fresh=[]
   for(let item of a.puzzles){
@@ -112,7 +115,7 @@ async function refreshPuzzles(){
   state.fresh=fresh;state.fetched=day()
  }catch{state.retry=Date.now()+600000}
  finally{
-  pending=false;save()
+  pending=false;save();ratingBar()
   $('dailyStatus').textContent='Задачи · '+(state.rating||2171)+' ±100 · '+(state.fetched===day()&&state.fresh?.length?'обновлено сегодня':'резерв Lichess')
  }
 }
@@ -142,6 +145,7 @@ function askPuzzle(solved){
  $('solutionLink').href=c.url
 }
 function configure(){
+ coach()
  $('color').textContent=whiteSide?'Вы за белых':'Вы за чёрных'
  $('board').setAttribute('aria-label',whiteSide?'Доска со стороны белых':'Доска со стороны чёрных')
  $('link').textContent=current?.ninja===15&&mode==='theory'?'Исходная партия до развилки ↗':'Открыть на Lichess ↗'
@@ -150,7 +154,7 @@ function configure(){
  if(mode==='theory'){
   $('tag').textContent=(current.ninja===15?'Учебная ветка':current.ninja!==undefined?'Debut Ninja · практика':topic===2?'Партия-пример':whiteSide?'SSMax788 · белые':'SSMax788 · чёрные')+' · '+(lessonIndex+1)+' / '+syllabus(topic).length
   $('title').textContent=c.eco
-  $('msg').textContent='Идея варианта. '+c.idea+(whiteSide?' Найдите ход за белых.':' Найдите ход за чёрных.')
+  $('msg').textContent=(topic===3?'': 'Идея варианта. ')+c.idea+(whiteSide?' Найдите ход за белых.':' Найдите ход за чёрных.')
   $('reviewNow').hidden=false;$('reviewNow').textContent='Разобрать план и ходы →'
  }else if(mode==='puzzle'){
   $('color').textContent=whiteSide?'Вы за белых':'Вы за чёрных'
@@ -169,12 +173,6 @@ $('startPuzzle').onclick=()=>{returnTopic=0;puzzle()}
 $('personal').onclick=personal
 $('daily').textContent='Сегодня · '+ninjaTopics[ninjaBank[ninjaWeek[weekday]].ninja][0]
 $('daily').onclick=()=>openTopic(2,ninjaWeek[weekday])
-$('topicButtons').replaceChildren(...topics.map((name,t)=>{
- let btn=document.createElement('button')
- btn.textContent=(t===2?'Гамбиты':name)+(t===1?' · белые · ':' · чёрные · ')+syllabus(t).length+' →'
- btn.onclick=()=>openTopic(t)
- return btn
-}))
 async function origin(){
  if(busy)return
  lock(true);level=0;selected='';mark='';reply=''

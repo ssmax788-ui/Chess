@@ -14,7 +14,7 @@ def course(deck,db,root):
         b.push_san(line.split()[0])
         steps=[]
         for token in line.split()[1:]+[None]:
-            t=dict(p={chess.square_name(s):p.symbol() for s,p in b.piece_map().items()})
+            t=dict(fen=b.fen(),p={chess.square_name(s):p.symbol() for s,p in b.piece_map().items()})
             steps.append(t)
             if token:
                 m=b.parse_san(token)

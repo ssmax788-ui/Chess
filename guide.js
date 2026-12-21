@@ -11,8 +11,10 @@ function startGuide(deep=false){
  const rows=['RNBQKBNR','PPPPPPPP','','','','','pppppppp','rnbqkbnr']
  let p={}
  rows.forEach((row,i)=>[...row].forEach((piece,x)=>p['abcdefgh'[x]+(i+1)]=piece))
+ const pos=new Chess();game.fens=[pos.fen()]
  pieces=[{...p}]
  for(let [m] of game.moves){
+  pos.move(m);game.fens.push(pos.fen())
   let a=m.slice(0,2),b=m.slice(2,4),piece=p[a]
   if(piece.toLowerCase()==='p'&&a[0]!==b[0]&&!p[b])delete p[b[0]+a[1]]
   if(piece.toLowerCase()==='k'&&a[0]==='e'&&'gc'.includes(b[0])){
@@ -41,6 +43,7 @@ function showGuide(i,ply=null){
  const n=plan?0:end?game.moves.length:entry[0]*2-1
  cursor=ply??n
  const exact=cursor===n
+ sfSet(plan?c.steps.at(-1).fen:game.fens[cursor],true)
  frame=plan?c.steps.at(-1).p:pieces[cursor]
  reply='';mark='';selected='';level=0
  if(!plan&&cursor){mark=game.moves[cursor-1][0];kind='good'}
@@ -78,7 +81,7 @@ async function advance(){
  if(target<0)target=stops.length
  let limit=target===stops.length?game.moves.length:stops[target][0]*2-1
  const id=++runId
- playing=true;$('play').textContent='Ⅱ';$('advance').textContent='Пауза'
+ sfSet(null);playing=true;$('play').textContent='Ⅱ';$('advance').textContent='Пауза'
  $('caption').textContent='Смотрите за чёрными'
  $('note').textContent='Остановимся в ключевой позиции.';$('extra').textContent=''
  while(cursor<limit){

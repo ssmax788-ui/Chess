@@ -3,7 +3,7 @@ let topic=0,mode='menu',whiteSide=false,current=null,pending=false,lessonIndex=0
 state.offset??=[0,0,0];state.seen??=[]
 function menu(){
  if(busy)return
- exitGuide();mode='menu';whiteSide=false
+ sfSet(null);exitGuide();mode='menu';whiteSide=false
  $('welcome').hidden=false;$('desk').hidden=true
  if(state.fetched===day())refreshPuzzles()
  $('dailyStatus').textContent='Уровень задач · '+(state.rating||2171)+' · средний диапазон ±100'
@@ -55,13 +55,13 @@ function boardMap(b){return Object.fromEntries(b.board().flat().filter(Boolean).
 function buildSteps(b,line){
  let steps=[]
  for(let [best,_,alts] of line){
-  let p=boardMap(b),legal=b.moves({verbose:true}).map(m=>m.lan)
+  let fen=b.fen(),p=boardMap(b),legal=b.moves({verbose:true}).map(m=>m.lan)
   let m=b.move(best),targets=b.board().flat().filter(v=>v&&v.color!==m.color&&v.type!=='p'&&b.attackers(v.square,m.color).includes(m.to))
   const center=['e4','d4','e5','d5'].filter(sq=>b.attackers(sq,m.color).includes(m.to))
   let why=(m.isKingsideCastle()||m.isQueensideCastle())?'Рокировка уводит короля из центра и выводит ладью.':(m.captured?'Взятие на '+m.to+' ('+names[m.captured]+'). ':'')+(b.isCheckmate()?'Мат. ':b.isCheck()?'Шах. ':targets.length?'Под ударом '+targets.map(v=>names[v.type]+' '+v.square).join(', ')+'. ':center.length?'Контроль центра — '+center.join(', ')+'. ':m.from[1]===(m.color==='w'?'1':'8')?'Фигура выходит с начальной горизонтали. ':'Фигура переходит на '+m.to+'.')
-  steps.push({p,legal,best,alts,san:m.san,why})
+  steps.push({fen,p,legal,best,alts,san:m.san,why})
  }
- steps.push({p:boardMap(b)})
+ steps.push({fen:b.fen(),p:boardMap(b)})
  return steps
 }
 function reviewTheory(i=0,deep=false){
@@ -69,7 +69,7 @@ function reviewTheory(i=0,deep=false){
  won=true;selected='';level=0;reply='';mark=''
  $('practice').hidden=true;$('analysis').hidden=false
  let t=c.steps[i],w=c.steps[i+1]
- frame=t.p;draw();arrows([t.best])
+ frame=t.p;sfSet(t.fen,true);draw();arrows([t.best])
  $('reviewTitle').textContent=c.eco+' · '+(i/2+1)+' из '+Math.floor(c.steps.length/2)
  $('out').textContent=(whiteSide?'План белых · ':'План чёрных · ')+t.san
  $('why').textContent=(i||!c.played?'':('В партии '+c.played+'. '))+'Stockfish предлагает '+t.san+'. '+t.why+(w.best?(whiteSide?' Ответ чёрных — ':' Ответ белых — ')+w.san+'. '+w.why:'')
@@ -134,6 +134,7 @@ function puzzle(){
  state.seen.push(id);save();step(0)
 }
 function askPuzzle(solved){
+ if(!solved)sfSet(s.fen,true)
  won=true;$('more').hidden=false;$('hint').hidden=true;$('go').hidden=true;$('again').hidden=true;$('skip').hidden=true
  $('title').textContent='Ещё задача?'
  $('msg').textContent=solved?'Верно! '+c.steps.filter(x=>x.best).map(x=>x.san).join(' · '):'Задача пропущена. Можно вернуться к ней на Lichess.'

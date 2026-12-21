@@ -38,9 +38,9 @@ for r in repeats(db):
     b=chess.Board(r['fen'])
     steps=[]
     for m in moves:
-        steps.append(dict(p={chess.square_name(s):p.symbol() for s,p in b.piece_map().items()},legal=[a.uci() for a in b.legal_moves],best=m.uci(),san=b.san(m)))
+        steps.append(dict(fen=b.fen(),p={chess.square_name(s):p.symbol() for s,p in b.piece_map().items()},legal=[a.uci() for a in b.legal_moves],best=m.uci(),san=b.san(m)))
         b.push(m)
-    steps.append(dict(p={chess.square_name(s):p.symbol() for s,p in b.piece_map().items()}))
+    steps.append(dict(fen=b.fen(),p={chess.square_name(s):p.symbol() for s,p in b.piece_map().items()}))
     k=steps[0]['best']
     print(k,r['san'])
     deck.append(dict(steps=steps,idea=ideas['h6h5'] if r['san']=='h6' else ideas[k],played=r['san'],url=r[8].split(',')[0],freq=len(r[8].split(',')),pool=' / '.join(labels[x] for x in sorted(set(r[7].split(',')))),hist=history(db,r),eco=r['title']))
@@ -50,4 +50,4 @@ course(deck,db,root)
 icons={s:'data:image/svg+xml;base64,'+base64.b64encode(chess.svg.piece(chess.Piece.from_symbol(s)).encode()).decode() for s in 'kqrbnpKQRBNP'}
 guide=(root/'plans.js').read_text()+'\n'+(root/'guide.js').read_text().replace('EXAMPLES_JSON',(root/'examples.json').read_text())
 session='\nconst ninjaBank='+(root/'ninja.json').read_text()+';\nconst bank='+ (root/'theory.json').read_text()+',reserve='+(root/'reserve.json').read_text()+';\n'+(root/'syllabus.js').read_text()+'\n'+(root/'session.js').read_text()
-(root/'index.html').write_text((root/'template.html').read_text().replace('CHESS_LIB',(root/'chess.js').read_text()).replace('SESSION_JS',session).replace('NINJA_JS',(root/'ninja.js').read_text()).replace('GUIDE_JS',guide).replace('DECK_JSON',json.dumps(deck,ensure_ascii=False)).replace('ICONS_JSON',json.dumps(icons)))
+(root/'index.html').write_text((root/'template.html').read_text().replace('CHESS_LIB',(root/'chess.js').read_text()).replace('SESSION_JS',session).replace('EVALUATION_JS',(root/'evaluation.js').read_text()).replace('NINJA_JS',(root/'ninja.js').read_text()).replace('GUIDE_JS',guide).replace('DECK_JSON',json.dumps(deck,ensure_ascii=False)).replace('ICONS_JSON',json.dumps(icons)))

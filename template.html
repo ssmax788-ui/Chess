@@ -1,41 +1,64 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Вежняев Stile · SSMax788</title>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SSMax788 · Шахматный тренер</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:0 4%;background:#f6f5ef;color:#183934;font:16px/1.45 system-ui}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:21px 0;border-bottom:1px solid #cdd7cf;margin-bottom:26px}header b{font-size:20px}main{display:grid;grid-template-columns:1.55fr 1fr;gap:4%;align-items:center}#board{position:relative;display:grid;grid-template-rows:repeat(8,1fr);grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:12px;overflow:hidden;touch-action:manipulation;box-shadow:0 7px 20px #163c3118}button,select{cursor:pointer;background:#15584c;color:white;border:0;padding:13px;border-radius:12px;font:600 15px system-ui}button:disabled,select,.soft{background:#e2e8de;color:#305449}button:disabled{cursor:default}#board button{position:relative;padding:0;border-radius:0;background:#f1e7cc;color:#526960}#board .dark{background:#7fa397;color:#fff}img,svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}#board .lit{background:#ffcb54}#board .sel{box-shadow:inset 0 0 0 4px #156ffe}i,u{position:absolute;font:600 10px system-ui;text-decoration:none}i{left:2px;top:0}u{bottom:0;right:2px}.dot:after{content:'';position:absolute;inset:39%;background:#12443aaa;border-radius:100%}.cap:after{inset:4%;background:none;border:4px solid #12443a80}
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:0 4%;background:#effafa;color:#082f35;font:16px/1.45 system-ui}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:21px 0;border-bottom:1px solid #bbe8e4;margin-bottom:26px}header b{font-size:20px}main{display:grid;grid-template-columns:1.55fr 1fr;gap:4%;align-items:center}#board{position:relative;display:grid;grid-template-rows:repeat(8,1fr);grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:12px;overflow:hidden;touch-action:manipulation;box-shadow:0 7px 20px #163c3118}button,select{cursor:pointer;background:#007a77;color:white;border:0;padding:13px;border-radius:12px;font:600 15px system-ui}button:disabled,select,.soft{background:#d2f3ef;color:#075355}button:disabled{cursor:default}#board button{position:relative;padding:0;border-radius:0;background:#e4fcf6;color:#526960}#board .dark{background:#50b8ad;color:#fff}img,svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}#board .lit{background:#ffcb54}#board .sel{box-shadow:inset 0 0 0 4px #156ffe}i,u{position:absolute;font:600 10px system-ui;text-decoration:none}i{left:2px;top:0}u{bottom:0;right:2px}.dot:after{content:'';position:absolute;inset:39%;background:#12443aaa;border-radius:100%}.cap:after{inset:4%;background:none;border:4px solid #12443a80}
 h1{font:600 clamp(26px,3vw,38px)/1.1 Georgia;margin:13px 0}article button{width:100%;margin:5px 0}small,a,summary{color:#38675d}summary{cursor:pointer}#msg{padding:16px;border-radius:12px;background:#fff;margin:14px 0;min-height:105px}footer{margin:22px 0}details{margin:12px 0}progress{accent-color:#287c62;width:100%;height:8px}#tag{font-weight:bold;letter-spacing:1px;font-size:12px}#out{margin:8px 0;font-weight:600}select{padding:8px}
 @media(max-width:750px){body{max-width:550px}main{display:flex;flex-direction:column;gap:12px}section,article{width:100%}header{padding:10px 0;margin-bottom:10px}h1{font-size:24px;margin:6px 0}#msg{min-height:0;margin:6px 0;padding:10px}article button{padding:12px}footer{flex-wrap:wrap}}
 
 #board .bad{background:#ee6762}#board .good{background:#bddb76}#board .other{background:#ffcb54}
 #board .reply{box-shadow:inset 0 0 0 4px #3766ba}
-#plan{background:#193e37;color:white;padding:13px 16px;border-radius:14px;margin:0 0 15px}
+#plan{background:#07383c;color:white;padding:13px 16px;border-radius:14px;margin:0 0 15px}
 #plan summary{color:#fff;font-weight:600}#plan button{font-size:14px;padding:8px;margin:3px;text-align:left}
-#plan .current{background:#fdca68;color:#183934}#plan p{margin:8px 0}
+#plan .current{background:#fdca68;color:#082f35}#plan p{margin:8px 0}
 #out{font-size:14px}#msg{min-height:80px}#board img{will-change:transform}
-#seek{accent-color:#175c4b;flex:1;min-width:0}#study #source{display:block;font-size:14px;margin:12px 0;overflow-wrap:anywhere}#extra:not(:empty){padding:12px;background:#fff;border-left:3px solid #e9af48;border-radius:6px}#study button{padding:11px 6px}#study button:disabled{opacity:.55}#study h1{font-size:27px}
+#seek{accent-color:#007770;flex:1;min-width:0}#study #source{display:block;font-size:14px;margin:12px 0;overflow-wrap:anywhere}#extra:not(:empty){padding:12px;background:#fff;border-left:3px solid #e9af48;border-radius:6px}#study button{padding:11px 6px}#study button:disabled{opacity:.55}#study h1{font-size:27px}
 [hidden]{display:none!important}#welcome{max-width:620px;margin:6vh auto}#welcome button,#catalog{width:100%;margin:7px 0;text-align:left;padding:16px;font-size:17px}#catalog{margin:14px 0;font-size:15px}#startPuzzle{background:#a75024}#dailyStatus{display:block;margin-bottom:12px}#topicButtons button:hover{background:#267965}#why,#deep:not(:empty){background:white;padding:13px;border-radius:12px;margin:10px 0}#desk{min-width:0}article{min-width:0}#welcome .row button{font-size:14px}
-#ninjaRefs{padding:10px 14px;background:#e4ece4;margin-bottom:12px;border-radius:12px;font-size:14px}#ninjaRefs .row{flex-wrap:wrap;margin-top:5px}#sfPanel{background:#e5ebe3;border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:14px;font-variant-numeric:tabular-nums}#sfPanel .row{flex-wrap:wrap;min-height:32px;gap:4px}#sfLines:empty{display:none}#sfScore{font-size:18px;margin-right:6px}#sfLines{display:flex;gap:5px;flex-wrap:wrap}#sfLines span,#sfShow{background:white;color:#174e43;padding:6px 9px;border-radius:8px;font-size:13px;font-weight:650;white-space:pre}#sfShow:disabled{opacity:.7}section{min-width:0}
-#welcome{max-width:820px;margin:20px auto}#welcome h1{margin-bottom:4px}#ratings{margin:0 0 15px}#suggest{background:#163e37;color:white;padding:16px 20px;border-radius:16px;margin:0 0 12px}#suggest small{color:#c5dbc8;letter-spacing:1px}#suggest p{margin:6px 0;font-size:15px}#welcome #route{background:#fbd177;color:#213d35;width:auto;padding:10px 15px}#topicButtons,.pair,#gamList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}#welcome button:not(#route){margin:0;background:#fff;color:#193e37;border:1px solid #dfe6dc;line-height:1.35;height:100%}#welcome button:not(#route):hover{background:#eff6ed;border-color:#629480}#welcome button small{display:block;font-weight:400;margin-top:3px}#welcome #daily{height:auto;margin:8px 0}#gamList{padding:10px;background:#e4ece4;border-radius:14px}#gamList button{font-size:15px}#taskCount{font-size:13px;margin:6px 0;color:#446159}.track,.track span{display:block;height:8px;border-radius:8px;background:#e5e9e5}.track{margin:12px 0 5px}.track span{min-width:4px}.caption{font-size:13px;display:flex;justify-content:space-between;font-weight:500}#startPuzzle b{float:right}#coach{background:#e5ebe3;padding:12px;border-radius:10px;margin-bottom:10px}#intent{width:100%;margin-top:8px;resize:vertical;font:inherit;border:1px solid #b2c6bb;border-radius:8px;padding:8px}#savedNote{white-space:pre-wrap;overflow-wrap:anywhere}#welcome li{margin-bottom:10px}
+#ninjaRefs{padding:10px 14px;background:#d2f3ef;margin-bottom:12px;border-radius:12px;font-size:14px}#ninjaRefs .row{flex-wrap:wrap;margin-top:5px}#sfPanel{background:#dff6f4;border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:14px;font-variant-numeric:tabular-nums}#sfPanel .row{flex-wrap:wrap;min-height:32px;gap:4px}#sfLines:empty{display:none}#sfScore{font-size:18px;margin-right:6px}#sfLines{display:flex;gap:5px;flex-wrap:wrap}#sfLines span,#sfShow{background:white;color:#174e43;padding:6px 9px;border-radius:8px;font-size:13px;font-weight:650;white-space:pre}#sfShow:disabled{opacity:.7}section{min-width:0}
+#welcome{max-width:820px;margin:20px auto}#welcome h1{margin-bottom:4px}#ratings{margin:0 0 15px}#suggest{background:#042f35;color:white;padding:16px 20px;border-radius:16px;margin:0 0 12px}#suggest small{color:#99ede3;letter-spacing:1px}#suggest p{margin:6px 0;font-size:15px}#welcome #route{background:#35e4ce;color:#032d31;width:auto;padding:10px 15px}#topicButtons,.pair,#gamList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}#welcome button:not(#route){margin:0;background:#fff;color:#07383c;border:1px solid #c8e7e5;line-height:1.35;height:100%}#welcome button:not(#route):hover{background:#e2fcf8;border-color:#04ad9b}#welcome button small{display:block;font-weight:400;margin-top:3px}#welcome #daily{height:auto;margin:8px 0}#gamList{padding:10px;background:#d2f3ef;border-radius:14px}#gamList button{font-size:15px}#taskCount{font-size:13px;margin:6px 0;color:#446159}.track,.track span{display:block;height:8px;border-radius:8px;background:#e5e9e5}.track{margin:12px 0 5px}.track span{min-width:4px}.caption{font-size:13px;display:flex;justify-content:space-between;font-weight:500}#startPuzzle b{float:right}#coach{background:#dff6f4;padding:12px;border-radius:10px;margin-bottom:10px}#intent{width:100%;margin-top:8px;resize:vertical;font:inherit;border:1px solid #b2c6bb;border-radius:8px;padding:8px}#savedNote{white-space:pre-wrap;overflow-wrap:anywhere}#welcome li{margin-bottom:10px}
 @media(max-width:600px){#welcome button:not(#route){font-size:14px;padding:11px}#welcome .caption{font-size:11px}#welcome button small{font-size:12px}#welcome button{overflow-wrap:anywhere}header b{font-size:16px}header{font-size:13px}#welcome #route{font-size:15px}#welcome{margin-top:10px}}
-</style>
-<header><b>♞ Вежняев Stile</b><span>Сегодня <strong id="clock"></strong> / 30 мин</span></header>
+#archive{margin:12px auto}#archive .row{margin-top:10px;flex-wrap:wrap}#archive button,#archive input{font-size:14px;padding:10px}#jump{width:7em}#archive input{border:1px solid #becdc6;border-radius:9px;min-width:0}#errorName{font-size:25px}#caseLine{white-space:pre-line;line-height:1.75}#caseTag{font-weight:bold}#caseText{background:white;border-radius:12px;padding:12px}.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.filters select{min-width:0;font-size:14px}
+@media(max-width:700px){.filters{grid-template-columns:1fr 1fr}#errorName{font-size:19px}#matchCount{font-size:13px}}
+#moduleBar{background:#dff6f4;border-radius:12px;padding:12px;margin-top:12px}#moduleBar select{background:white;width:100%}#principle{margin:8px 0 0;font-size:14px}#comparison:not(:empty){border-left:3px solid #d5ab45;padding-left:12px}#welcome h2{font-size:20px;margin-top:22px}
+header b{display:flex;align-items:center;font-size:clamp(20px,4vw,30px);letter-spacing:-.05em}header b span{color:#008780}header b img{position:static;width:1.75em;height:auto;margin-right:.35em}header>span{font-size:13px;text-align:right}#suggest{background:linear-gradient(112deg,#042f35,#006a68)}#lessonTip{margin:9px 0;padding:12px;background:white;border-left:4px solid #00ad9c;border-radius:8px;font-size:15px}#tipMove{color:#00716b}#tipPlan:not(:empty){margin-top:7px;color:#285758}#board .aim{box-shadow:inset 0 0 0 4px #ffae00}#lessonTip:not([hidden])~#msg{min-height:0}#route:hover{filter:brightness(1.1)}
+</style><link rel="icon" href="logo.svg">
+<header><b><img src="logo.svg" alt="">SSMax<span>788</span></b><span>Сегодня <strong id="clock"></strong> / 30 мин</span></header>
 <div id="welcome">
 <div class="row"><small id="dateLabel"></small><b>Цель · 2400</b></div>
 <h1>Что будем изучать?</h1>
 <p id="ratings"></p>
 <div id="suggest"><small>ПЛАН НА 30 МИНУТ</small><p id="dailyPlan"></p><button id="route"></button></div>
 <div id="topicButtons"></div>
-<div id="gamList" hidden></div>
+
 <div class="pair"><button id="startPuzzle"></button><button id="personal"></button></div>
-<small id="dailyStatus"></small><p id="taskCount"></p>
+<h2>Гамбиты за чёрных</h2><div id="gamList"></div><small id="dailyStatus"></small><p id="taskCount"></p>
 <button id="daily" class="soft"></button>
 <details><summary>Как заниматься · I разряд — КМС</summary>
 <p>Оцените позицию, запишите два хода-кандидата и сильнейший ответ соперника. Сыграйте вариант без подсказки. В конце сравните свой план с разбором и повторите сложную позицию на следующий день.</p>
 <p>Методические ориентиры для авторских упражнений на ваших партиях</p>
-<ul><li><a href="https://www.newinchess.com/gm-preparation-positional-play" target="_blank" rel="noopener">Якоб Огард · Positional Play</a> — три вопроса перед выбором хода.</li>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.newinchess.com/mastering-chess-strategy">Йохан Хелльстен · Mastering Chess Strategy</a> — изучите приём, решите позицию, сравните с разбором.</li>
+<li><a target="_blank" rel="noopener" href="https://www.newinchess.com/drill-your-chess-strategy">Милое и Милован Раткович · Drill Your Chess Strategy!</a> — смешанные задачи без названия темы.</li>
+<li><a target="_blank" rel="noopener" href="https://www.gutenberg.org/ebooks/33870">Хосе Рауль Капабланка · Chess Fundamentals</a> — ограничение чужой фигуры и перенос игры на другой фланг.</li>
+<li><a target="_blank" rel="noopener" href="https://www.gutenberg.org/ebooks/5614">Эдвард Ласкер · Chess Strategy</a> — пешечные слабости и открытые линии.</li>
+<li><a href="https://www.newinchess.com/gm-preparation-positional-play" target="_blank" rel="noopener">Якоб Огард · Positional Play</a> — три вопроса перед выбором хода.</li>
 <li><a href="https://www.newinchess.com/chess-structures-a-grandmaster-guide" target="_blank" rel="noopener">Маурисио Флорес Риос · Chess Structures</a> — как пешечная структура определяет планы обеих сторон.</li>
 <li><a href="https://www.newinchess.com/build-up-your-chess-3" target="_blank" rel="noopener">Артур Юсупов · Build Up Your Chess 3</a> — изучение темы и проверка на самостоятельных упражнениях.</li></ul></details></div>
 <div id="desk" hidden><div class="row"><button id="home" class="soft">← Темы</button><button id="finish">Хватит · к задачам →</button></div>
+<div id="archive" hidden>
+<div class="filters">
+<select id="severity" aria-label="Серьёзность"><option value="3">Грубые ошибки</option><option value="2">Ошибки и грубые</option><option value="1">Все потери от 0,50</option></select>
+<select id="errorPool" aria-label="Темп"><option value="">Все темпы</option><option value="bullet">Пуля</option><option value="blitz">Блиц</option><option value="other">Другие темпы</option><option value="setup">Из позиции</option><option value="crazyhouse">Crazyhouse</option></select>
+<select id="errorColor" aria-label="Цвет"><option value="">Оба цвета</option><option value="0">За белых</option><option value="1">За чёрных</option></select>
+<input type="search" id="errorId" placeholder="Ссылка или ID партии" aria-label="Партия">
+</div>
+<div class="row"><b id="matchCount"></b><button class="soft" id="legacy">20 повторяющихся</button></div>
+<div id="paging" class="row"><button id="prior" aria-label="Предыдущая позиция">←</button><input id="jump" min="1" type="number" aria-label="Номер позиции"><button class="soft" id="jumpTo">Перейти</button><button id="later" aria-label="Следующая позиция">→</button></div>
+<small id="loadState" role="status"></small>
+<details><summary>Как считали ошибки</summary><p id="coverage"></p>
+<p>Предварительный отбор на глубине 4 по всем вашим ходам. В списке потери от 0,50 пешки. Сравниваем оценки до и после хода со стороны игрока. При падении расчётных шансов на 10 процентных пунктов отмечаем ошибку, на 30 — грубую. Это оценка движка, она может измениться.</p>
+<p>Для обычных шахмат при открытии позиции запускается повторный анализ до глубины 14. Он уточняет карточку, но не меняет исходные фильтры. Для Crazyhouse доступен статический разбор Fairy-Stockfish. Плюс над доской всегда в пользу белых.</p></details></div>
+<div id="moduleBar" hidden><select id="level" aria-label="Уровень позиционной игры"></select><p id="principle"></p></div>
 <select id="catalog" aria-label="Выберите вариант"></select>
-<details id="plan"><summary>Вежняев Stile · гамбиты на неделю</summary>
+<details id="plan"><summary>SSMax788 · гамбиты на неделю</summary>
 <p>5 мин · Повторите вчерашний вариант без подсказок.<br>15 мин · Сыграйте гамбит, изучите план и разберите партию. Повторите без подсказок.<br>10 мин · Вернитесь к ошибкам в своих партиях.</p>
 <div id="schedule"></div></details>
 <div id="ninjaRefs" hidden><small id="ninjaInfo"></small><div class="row"><a id="ninjaCourse" target="_blank" rel="noopener">Курс Debut Ninja ↗</a><a id="articleLink" href="https://debut.ninja/lovushki/gambit-stafforda" target="_blank" rel="noopener">Разбор Стаффорда ↗</a></div></div>
@@ -43,15 +66,18 @@ h1{font:600 clamp(26px,3vw,38px)/1.1 Georgia;margin:13px 0}article button{width:
 <div id="sfPanel" hidden><div class="row"><div><strong id="sfScore"></strong> <b>Stockfish 17.1 Lite</b><small id="sfDepth"></small></div><small id="sfTurn"></small></div>
 <div class="row"><small>+ белые · − чёрные</small><button id="sfShow">Показать ходы</button><div id="sfLines"></div></div></div>
 <div id="board" aria-label="Шахматная доска со стороны чёрных"></div><div class="row"><b id="out"></b><small id="color">Вы за чёрных</small></div></section>
-<article><div id="practice"><div id="tag"></div><progress id="bar"></progress><h1 id="title"></h1>
+<article><div id="archiveCard" hidden><small id="caseTag"></small><h1 id="errorName"></h1><a id="errorSource" target="_blank" rel="noopener"></a>
+<p id="caseText"></p><small id="verification" role="status"></small><p id="caseLine"></p>
+<button id="caseReveal">Показать разбор</button><div class="row"><button id="caseActual" class="soft">Как было ▶</button><button id="caseBest" class="soft">Лучше ▶</button></div>
+</div><div id="practice"><div id="tag"></div><progress id="bar"></progress><h1 id="title"></h1>
 <div id="coach" hidden><div id="focus"></div><label id="thinking"><textarea rows="2" id="intent" maxlength="500" placeholder="Мой план, два хода и ответ соперника…"></textarea></label></div>
-<div id="msg" aria-live="polite"></div>
+<div id="lessonTip" hidden aria-live="polite"><b id="tipMove"></b><div id="tipText"></div><div id="tipPlan"></div></div><div id="msg" aria-live="polite"></div>
 <div id="more" hidden><button id="yesMore">Да, ещё задачу</button><button id="noMore" class="soft">Нет</button><a id="solutionLink" target="_blank" rel="noopener">На Lichess ↗</a></div>
 <button id="origin" class="soft" hidden>▶ Как возникла позиция</button><button id="replay" class="soft" hidden>Повторить разбор</button><button id="hint"></button><button id="go"></button>
 <div class="row"><button id="again" class="soft">Заново</button><button id="skip" class="soft">Отложить →</button></div>
 <details><summary>Как возникла позиция</summary><p id="hist"></p><a id="link" target="_blank" rel="noopener">Открыть партию на Lichess ↗</a></details>
-<details><summary>Как проходит урок</summary>Сверху показан расчёт Stockfish Lite в браузере. M означает мат в указанное число ходов. Варианты могут отличаться от сохранённой линии урока из-за глубины и настроек анализа. В теории найдите ход Stockfish 17 на глубине 13. Ответы на отклонения рассчитаны на глубине 8 и приблизительны. В разделе «Мои ошибки» глубина основного анализа 16. В гамбитах разучите заданный вариант. Красный означает заметную потерю по оценке движка, жёлтый — другой ход. Синим отмечен ответ белых. Другие ходы тоже могут быть сильными. После разбора сыграйте продолжение. Программа ответит за белых. Позиции с подсказками и ошибками вернутся для повторения. Прогресс хранится на этом устройстве.</details><button id="reviewNow" class="soft">План и пример партии →</button></div>
-<div id="analysis" hidden><small id="reviewTitle"></small><h1>Что даёт этот ход?</h1><p id="savedNote"></p><p id="goal"></p><div id="why"></div><div id="deep"></div>
+<details><summary>Как проходит урок</summary>Сверху показан расчёт Stockfish Lite в браузере. M означает мат в указанное число ходов. Варианты могут отличаться от сохранённой линии урока из-за глубины и настроек анализа. В позиционных тестах первый ход и ход из партии сравнивались на глубине 14. В шести примерах Капабланки цель — ход из книги. В дебютной теории найдите ход Stockfish 17 на глубине 13. Ответы на отклонения рассчитаны на глубине 8 и приблизительны. В разделе «Мои ошибки» глубина основного анализа 16. В гамбитах разучите заданный вариант. Красный означает заметную потерю по оценке движка, жёлтый — другой ход. Синим отмечен ответ белых. Другие ходы тоже могут быть сильными. После разбора сыграйте продолжение. Программа ответит за белых. Позиции с подсказками и ошибками вернутся для повторения. Прогресс хранится на этом устройстве.</details><button id="reviewNow" class="soft">План и пример партии →</button></div>
+<div id="analysis" hidden><small id="reviewTitle"></small><h1>Что даёт этот ход?</h1><p id="savedNote"></p><p id="goal"></p><div id="why"></div><p id="comparison"></p><div id="deep"></div>
 <b id="question">Всё понятно?</b><button id="continue"></button><button id="explain" class="soft">Объясни подробнее</button><div class="row"><button id="previous" class="soft">Назад</button><button id="repeatLine" class="soft">Сыграть</button></div><a id="record" target="_blank" rel="noopener">Партия ↗</a></div>
 <div id="study" hidden>
 <small id="phase"></small><h1 id="caption"></h1>
@@ -77,7 +103,7 @@ let c,s,j,selected,start,level,won,helped,active=Date.now(),last
 const first=cards.findIndex(x=>!x.freq),weekday=(new Date().getDay()+6)%7
 function lesson(d){
  if(busy)return
- desk('classic');courseDay=d;c=cards[first+d];helped=false;step(0)
+ topic=2;lessonIndex=syllabus(2).indexOf(d);desk('classic');courseDay=d;c=cards[first+d];helped=false;step(0)
  $('plan').open=false
 }
 function personal(){if(!busy){$('plan').open=false;load()}}
@@ -99,6 +125,7 @@ $('pool').onchange=()=>{state.pool=$('pool').selectedIndex;queue();load()}
 $('delay').onchange=()=>{state.delay=+$('delay').value;save();tick()}
 function load(){desk("mistakes");courseDay=null;c=cards[state.queue[0]];helped=false;step(0)}
 function step(n){
+ $('lessonTip').hidden=true
  exitGuide();$('reviewNow').hidden=courseDay===null
  $('replay').hidden=true
  frame=null;mark='';reply=n?c.steps[n-1].best.slice(2,4):''
@@ -124,9 +151,9 @@ function draw(){
  if(mark.includes(a))el.classList.add(kind)
  if(reply===a)el.classList.add('reply')
  if(a===selected)el.classList.add('sel')
- if(selected&&s.legal.some(m=>m.startsWith(selected+a)))el.classList.add('dot',p?'cap':'free')
+ if(mode!=="archive"&&selected&&s.legal.some(m=>m.startsWith(selected+a)))el.classList.add('dot',p?'cap':'free')
  el.innerHTML=(p?'<img alt="" src="'+icons[p]+'">':'')+(x?'':'<i>'+a[1]+'</i>')+(y===8?'<u>'+a[0]+'</u>':'')
- el.onclick=()=>{if(guide===null)move(a)};b.append(el)
+ el.onclick=()=>{if(mode==="archive")tryArchive(a);else if(guide===null)move(a)};b.append(el)
  }
  if(level===2&&!won&&!frame){
  let [x,y]=xy(from),[u,v]=xy(to)
@@ -136,7 +163,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms))
 function lock(value){
  busy=value
  if(value)sfSet(null)
- for(let id of ['origin','home','finish','catalog','reviewNow','go','replay','again','skip','pool','delay','daily','personal'])$(id).disabled=value
+ for(let id of ['level','origin','home','finish','catalog','reviewNow','go','replay','again','skip','pool','delay','daily','personal'])$(id).disabled=value
  $('hint').hidden=value||won
 }
 async function slide(m,color){
@@ -160,7 +187,7 @@ async function demo(m,actual=(!j&&c.real?.[0]===m)){
  const [loss,seq,san,line]=s.alts[m],real=!j&&c.real?.[0]===m
  const moves=actual?c.real.slice(1):seq
  const bad=loss>=65||(real&&mode!=='theory')
- $('out').textContent=actual?'Из партии':mode==='theory'?'Stockfish · оценка 13/8':'Stockfish 17 · глубина 10'
+ $('out').textContent=actual?'Из партии':mode==='theory'?(current.motif?'Stockfish · глубина 14':'Stockfish · оценка 13/8'):'Stockfish 17 · глубина 10'
  let text=actual?'В партии после '+san+' последовало':bad?'Ход '+san+' уступает по оценке движка.':'Ход '+san+' вне урока. Явной потери не видно.'
  let captured=[]
  $('msg').textContent=text
@@ -192,12 +219,17 @@ async function move(a){
  let m=selected+a
  if(!s.legal.some(z=>z.startsWith(m))){$(a).animate([{background:'#ee6762'},{background:'#ee6762',offset:0.6},{}],450);$('msg').textContent='Так ходить нельзя. Выберите отмеченное поле или другую фигуру.';return}
  selected=''
- if(!s.best.startsWith(m)){helped=true;if(mode==='puzzle'){
+ if(!s.best.startsWith(m)){helped=true;
+ if(mode==='theory'&&!s.alts?.[s.legal.find(x=>x.startsWith(m))]){
+  mark=m;kind='other';draw();$('msg').textContent='Допустимый ход. В упражнении выбран другой план. Сравните с вариантами Stockfish или попробуйте ещё раз.';return
+ }if(mode==='puzzle'){
  mark=m;kind='bad';draw();$('msg').textContent='Этот ход не входит в решение. Попробуйте ещё раз.';return
  }return demo(s.legal.find(x=>x.startsWith(m)))}
  lock(true);frame={...s.p};reply='';$('replay').hidden=true
  await slide(s.best,'good')
  const white=c.steps[j+1],note=j?'Верно! '+s.san:c.idea+(c.freq?' В партии вы сыграли '+c.played+'.':'')
+ const tip=mode==='classic'||(mode==='theory'&&topic!==3)?openingTip(s,white):null
+ if(tip)tip(false)
  if(white.best){await pause(95);await slide(white.best,'reply')}
  if(c.steps[j+2]?.best){
  let feedback=mode==='puzzle'?'Верно!':mode==='theory'?s.san+'. '+s.why:note
@@ -216,11 +248,14 @@ async function move(a){
  lock(false)
  if(won)sfSet(c.steps.at(-1).fen,true)
  if(won&&mode==='puzzle')askPuzzle(true)
- if(won&&mode==='theory')reviewTheory()
- if(won&&courseDay!==null)startGuide()
+ if(tip){
+  tip(true)
+  $('msg').textContent=won?'Вариант пройден.':'Ваш ход.'
+  if(won){$('go').textContent='Следующий вариант →';$('reviewNow').hidden=true}
+ }else if(won&&mode==='theory')reviewTheory()
 }
 function rotate(back){let id=state.queue.shift();state.queue.splice(back?Math.min(2,state.queue.length):state.queue.length,0,id);save();load()}
-$('go').onclick=()=>courseDay===null?rotate(helped):lesson(courseDay)
+$('go').onclick=()=>mode==='theory'?nextTheory():mode==='classic'?openTopic(2,syllabus(2).indexOf(courseDay)+1):rotate(helped)
 $('again').onclick=()=>{helped=true;step(0)}
 $('skip').onclick=()=>mode==='puzzle'?askPuzzle(false):mode==='mistakes'?rotate(true):nextTheory()
 $('hint').onclick=()=>{
@@ -242,6 +277,7 @@ GUIDE_JS
 SESSION_JS
 DASHBOARD_JS
 EVALUATION_JS
+ARCHIVE_JS
 $('reviewNow').onclick=()=>{if(!busy){won=true;mode==='theory'?reviewTheory():startGuide()}}
 if(!cards[state.queue[0]])queue();schedule();lesson(weekday);menu();refreshPuzzles();setInterval(refreshPuzzles,60000)
 setInterval(()=>{if(mode!=="menu"&&!document.hidden&&Date.now()-active<90000){today().sec++;save()}tick()},1000)

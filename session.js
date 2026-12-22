@@ -3,13 +3,14 @@ let topic=0,mode='menu',whiteSide=false,current=null,pending=false,lessonIndex=0
 state.offset??=[0,0,0];state.seen??=[]
 function menu(){
  if(busy)return
- sfSet(null);exitGuide();mode='menu';whiteSide=false
+ abortCheck();sfSet(null);exitGuide();mode='menu';whiteSide=false
  dashboard();$('welcome').hidden=false;$('desk').hidden=true
  if(state.fetched===day())refreshPuzzles()
  $('dailyStatus').textContent='Уровень задач · '+(state.rating||2171)+' · средний диапазон ±100'
 }
 function desk(m){
- sources(null);mode=m;whiteSide=false;exitGuide()
+ abortCheck();$('archive').hidden=true;$('archiveCard').hidden=true;$('desk').querySelector('main').hidden=false
+ $('moduleBar').hidden=true;sources(null);mode=m;whiteSide=false;exitGuide()
  $('welcome').hidden=true;$('desk').hidden=false
  $('plan').hidden=m!=='classic'&&!(m==='theory'&&topic===2)
  $('finish').hidden=m!=='classic'&&m!=='theory'
@@ -22,8 +23,8 @@ function desk(m){
  $('catalog').onchange=()=>openTopic(topic,+$('catalog').value)
 }
 function label(t,x){
- if(t===3)return positional[library[3].indexOf(x)][0]
- if(x.ninja!==undefined)return ninjaTopics[x.ninja][0]
+ if(t===3)return unitName(x)
+ if(x.ninja!==undefined)return groupName(x)+' · '+ninjaTopics[x.ninja][0].split(' · ').at(-1)
  if(t===2)return cards[first+x.name].eco
  return themes[t][[...new Set(library[t].map(v=>v.name))].indexOf(x.name)][0]
 }
@@ -43,13 +44,13 @@ function openTopic(t,index=t===2?(state.ninjaOffset??0):state.offset[t]){
  else{
  desk('theory');current=x;whiteSide=x.fen.split(" ")[1]==="w"
  sources(x)
- let theme=t===3?positional[lessonIndex]:x.ninja!==undefined?ninjaTopics[x.ninja]:t===2?[label(t,x),cards[first+x.name].idea,plans[x.name][1][1]+' '+plans[x.name][1][3]]:themes[t][[...new Set(library[t].map(v=>v.name))].indexOf(x.name)]
+ let theme=t===3?unit(x):x.ninja!==undefined?[label(t,x),...ninjaTopics[x.ninja].slice(1)]:t===2?[label(t,x),cards[first+x.name].idea,plans[x.name][1][1]+' '+plans[x.name][1][3]]:themes[t][[...new Set(library[t].map(v=>v.name))].indexOf(x.name)]
  const b=new Chess(x.fen)
- c={steps:buildSteps(b,x.line),eco:theme[0],hist:x.past.join(' '),url:'https://lichess.org/'+x.id,idea:theme[1],more:theme[2],played:x.played,real:x.real}
+ c={steps:buildSteps(b,x.line),eco:theme[0],hist:x.past.join(' '),url:x.book?'https://www.gutenberg.org/ebooks/33870':'https://lichess.org/'+x.id,idea:theme[1],more:theme[2],played:x.played,real:x.real}
  courseDay=null;helped=false;step(0)
  }
  $('catalog').replaceChildren(...list.map((v,i)=>new Option((i+1)+'. '+(typeof v==='number'?cards[first+v].eco+' · основы':label(t,v)+' · ход '+(Math.floor(v.past.length/2)+1)),i)))
- $('catalog').value=lessonIndex
+ $('catalog').value=lessonIndex;workbookUI()
 }
 function nextTheory(){openTopic(topic,lessonIndex+1)}
 function boardMap(b){return Object.fromEntries(b.board().flat().filter(Boolean).map(p=>[p.square,p.color==='b'?p.type:p.type.toUpperCase()]))}
@@ -73,11 +74,17 @@ function reviewTheory(i=0,deep=false){
  frame=t.p;sfSet(t.fen,true);draw();arrows([t.best])
  $('reviewTitle').textContent=c.eco+' · '+(i/2+1)+' из '+Math.floor(c.steps.length/2)
  $('out').textContent=(whiteSide?'План белых · ':'План чёрных · ')+t.san
- $('why').textContent=(i||!c.played?'':('В партии '+c.played+'. '))+'Stockfish предлагает '+t.san+'. '+t.why+(w.best?(whiteSide?' Ответ чёрных — ':' Ответ белых — ')+w.san+'. '+w.why:'')
+ $('why').textContent=(i||!c.played?'':('В партии '+c.played+'. '))+(current.book?'Капабланка сыграл ':'Stockfish предлагает ')+t.san+'. '+t.why+(w.best?(whiteSide?' Ответ чёрных — ':' Ответ белых — ')+w.san+'. '+w.why:'')
  const positionalMode=topic===3
  $('deep').textContent=deep?(positionalMode?'Вернитесь к своему плану. Что изменится после лучшего ответа соперника?':c.more)+' Проследите ход '+t.best.slice(0,2)+' → '+t.best.slice(2,4)+'. Сравните, какие поля фигура контролирует до и после хода.':''
  $('savedNote').textContent=positionalMode&&state.notes[current.id]?'Ваш план · '+state.notes[current.id]:''
- $('goal').textContent=positionalMode?c.more:c.idea
+ $('goal').textContent=positionalMode?(current.motif?current.motif+'. ':'')+c.more:c.idea
+ $('comparison').textContent=''
+ if(positionalMode&&current.loss){
+  const firstStep=c.steps[0]
+  const alt=firstStep.alts[current.real[0]]
+  $('comparison').textContent='В партии '+current.played+'. Возможный ответ движка — '+alt[3]+'. В учебной линии оценка после первого хода лучше примерно на '+(current.loss/100).toFixed(2).replace('.',',')+' пешки (глубина 14).'
+ }
  $('previous').disabled=i===0
  $('previous').onclick=()=>reviewTheory(i-2,deep)
  let end=!c.steps[i+2]?.best
@@ -86,7 +93,7 @@ function reviewTheory(i=0,deep=false){
  $('question').hidden=!end
  $('explain').onclick=()=>reviewTheory(0,true)
  $('repeatLine').onclick=()=>openTopic(topic,lessonIndex)
- $('record').href=c.url;$('record').textContent=current.ninja===15?'Исходная партия до развилки ↗':'Партия ↗'
+ $('record').href=c.url;$('record').textContent=current.book?'Капабланка · §24, пример 54 ↗':current.ninja===15?'Исходная партия до развилки ↗':'Партия ↗'
 }
 function taskFromAPI({game,puzzle}){
  let b=new Chess()
@@ -148,11 +155,11 @@ function configure(){
  coach()
  $('color').textContent=whiteSide?'Вы за белых':'Вы за чёрных'
  $('board').setAttribute('aria-label',whiteSide?'Доска со стороны белых':'Доска со стороны чёрных')
- $('link').textContent=current?.ninja===15&&mode==='theory'?'Исходная партия до развилки ↗':'Открыть на Lichess ↗'
+ $('link').textContent=mode==='theory'&&current?.book?'Открыть книгу ↗':current?.ninja===15&&mode==='theory'?'Исходная партия до развилки ↗':'Открыть на Lichess ↗'
  $('origin').hidden=mode!=='theory'||j!==0
  $('analysis').hidden=true;$('more').hidden=true
  if(mode==='theory'){
-  $('tag').textContent=(current.ninja===15?'Учебная ветка':current.ninja!==undefined?'Debut Ninja · практика':topic===2?'Партия-пример':whiteSide?'SSMax788 · белые':'SSMax788 · чёрные')+' · '+(lessonIndex+1)+' / '+syllabus(topic).length
+  $('tag').textContent=(current.book?'Гастингс · 1919':current.ninja===15?'Учебная ветка':current.ninja!==undefined?'Debut Ninja · практика':topic===2?'Партия-пример':whiteSide?'SSMax788 · белые':'SSMax788 · чёрные')+' · '+(lessonIndex+1)+' / '+syllabus(topic).length
   $('title').textContent=c.eco
   $('msg').textContent=(topic===3?'': 'Идея варианта. ')+c.idea+(whiteSide?' Найдите ход за белых.':' Найдите ход за чёрных.')
   $('reviewNow').hidden=false;$('reviewNow').textContent='Разобрать план и ходы →'
@@ -171,7 +178,6 @@ $('yesMore').onclick=puzzle
 $('noMore').onclick=()=>openTopic(returnTopic)
 $('startPuzzle').onclick=()=>{returnTopic=0;puzzle()}
 $('personal').onclick=personal
-$('daily').textContent='Сегодня · '+ninjaTopics[ninjaBank[ninjaWeek[weekday]].ninja][0]
 $('daily').onclick=()=>openTopic(2,ninjaWeek[weekday])
 async function origin(){
  if(busy)return

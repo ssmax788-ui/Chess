@@ -3,6 +3,7 @@ state.notes??={}
 state.offset[3]??=0
 let dashboardDate=''
 const gambitNames=['Гамбит Стаффорда','Гамбит Энглунда','Контргамбит Альбина','Венский гамбит за чёрных']
+$("daily").textContent="Сегодня · "+label(2,ninjaBank[ninjaWeek[weekday]])
 function groupName(x){
  if(x.ninja!==undefined)return gambitNames[x.ninja===15||x.ninja<6?0:x.ninja<9?1:x.ninja<12?2:3]
  return cards[first+(typeof x==='number'?x:x.name)].eco
@@ -56,6 +57,7 @@ function dashboard(){
   const list=syllabus(t),button=document.createElement('button')
   button.innerHTML=topics[t]+'<small>'+(t===3?'Миттельшпиль · обе стороны':t===1?'За белых':t===2?'За чёрных · выбрать гамбит ▾':'За чёрных')+'</small>'+progress(list.map(uid))
   button.onclick=()=>{if(t===2){$('gamList').hidden=!$('gamList').hidden;button.setAttribute('aria-expanded',!$('gamList').hidden);if(!$('gamList').hidden)$('gamList').scrollIntoView({block:'nearest'})}else resume(t,list.map((_,i)=>i))}
+  if(t===2){button.innerHTML=button.innerHTML.replace('выбрать гамбит ▾','10 названий ниже');button.onclick=()=>{$('gamList').scrollIntoView({block:'start',behavior:'smooth'})}}
   if(t===2)button.setAttribute('aria-expanded',!$('gamList').hidden)
   boxes.append(button)
  }
@@ -68,7 +70,8 @@ function dashboard(){
   btn.onclick=()=>resume(2,ids)
   $('gamList').append(btn)
  }
- $('personal').innerHTML='Разбор моих ошибок<small>Пуля и блиц · за чёрных</small>'+progress(cards.slice(0,first).map((_,i)=>'error'+i))
+ $('personal').innerHTML='Разбор моих ошибок<small>'+fmt(coverage.games)+' партий · оба цвета</small><small>'+fmt(coverage.flagged)+' отметок · глубина 4</small>'
+ $('coverage').textContent=fmt(coverage.moves)+' ходов в '+fmt(coverage.games)+' партиях. Из них '+fmt(coverage.byPool.crazyhouse)+' партий в Crazyhouse.'
  $('taskCount').textContent='Сегодня решено задач в тренажёре — '+(today().puzzles||0)+'. Учитываем прохождение каждого урока один раз, в том числе с подсказкой.'
 }
 function coach(){
